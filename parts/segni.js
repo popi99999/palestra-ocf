@@ -165,7 +165,8 @@ function annPaintOver(marks,k,f,a,b,col,w){ // un nuovo tratto sostituisce quell
 function annErase(box,C,x,y){ // segni sotto la gomma
   const n=+box.dataset.ann, M=annOf(n), g=annGeo(box), svg=box.querySelector(":scope>.ann-svg"); let hit=-1, bd=16;
   svg.querySelectorAll("[data-i]").forEach(e=>e.querySelectorAll("*").forEach(s=>{ const bb=s.getBBox(); if(x<bb.x-bd||x>bb.x+bb.width+bd||y<bb.y-bd||y>bb.y+bb.height+bd) return; const len=s.getTotalLength?s.getTotalLength():0; for(let d=0;d<=len;d+=5){ const p=s.getPointAtLength(d), q=Math.hypot(p.x-x,p.y-y); if(q<bd){ bd=q; hit=+e.dataset.i; } } }));
-  if(hit<0){ const c=annNear(C,x,y); if(c && x>=c.x-8 && x<=c.x+c.w+8 && y>=c.y-6 && y<=c.y+c.h+8) for(let i=M.length-1;i>=0 && hit<0;i--){ const m=M[i]; if((m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3]) hit=i; } }
+  if(hit<0){ const c=annNear(C.filter(c=>M.some(m=>(m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3])),x,y); if(c && x>=c.x-8 && x<=c.x+c.w+8 && y>=c.y-6 && y<=c.y+c.h+8) for(let i=M.length-1;i>=0 && hit<0;i--){ const m=M[i]; if((m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3]) hit=i; } }
+  if(hit<0){ let ba=1e12; svg.querySelectorAll("[data-i]").forEach(e=>{ const i=+e.dataset.i; if(!["o","r","t","s"].includes(M[i][0])) return; const b=e.getBBox(), A=b.width*b.height; if(x>=b.x && x<=b.x+b.width && y>=b.y && y<=b.y+b.height && A<ba){ ba=A; hit=i; } }); } // dentro una forma: la più piccola
   return hit<0?null:M.filter((_,i)=>i!==hit);
 }
 function annPick(box,e){ // un tocco fermo su una risposta ancora da dare la sceglie, anche con uno strumento acceso
@@ -217,7 +218,7 @@ function annBind(box,layer){
   layer.addEventListener("lostpointercapture",e=>end(e,true)); // dopo un pointerup normale non trova più nulla da chiudere
   let done=0; layer.onclick=e=>{ if(Date.now()-done>500 && (!ann.tool || (ann.pen && last==="touch"))) annPick(box,e); };
   layer.onpointerup=e=>{ const D=ann.drag;
-    if(D && D.id===e.pointerId && !D.moved && !D.wiped && box.dataset.wait){ ann.drag=null; if(annPick(box,e)){ done=Date.now(); return; } ann.drag=D; }
+    if(D && D.id===e.pointerId && !D.moved && D.k!=="x" && box.dataset.wait){ ann.drag=null; if(annPick(box,e)){ done=Date.now(); return; } ann.drag=D; }
     end(e,false); }; layer.onpointercancel=e=>end(e,true);
 }
 // mentre si disegna cambia solo il tratto in corso, non tutti gli altri segni

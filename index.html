@@ -1031,7 +1031,7 @@ const CODE_RE = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){4}$/; // alfabeto dei co
 const blankBase = () => ({1:{},2:{},3:{},4:{},5:{}});
 const blank = () => ({v:2, base:blankBase(), h:[]});
 // RIPARTENZA (chiesta di nuovo il 28/12/2026): si riparte da zero; i test precedenti restano in S.old (salvati e sincronizzati) ma non contano
-const RESET_AT = new Date("2026-12-28T15:08:00+01:00").getTime();
+const RESET_AT = new Date("2026-12-28T15:29:00+01:00").getTime();
 let S = {v:2, base:blankBase(), h:[], m:blankBase(), old:{base:blankBase(), h:[]}};
 const store = {db:null, uid:null, code:null, online:false, lastSync:null, ver:0, err:null};
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -1211,7 +1211,7 @@ function recoverLive(){
   if(e){ S.h.push(e); derive(); lsWrite(); }
 }
 // --- aggiornamento automatico: una scheda o un'app rimasta aperta passa da sola alla versione nuova
-const APP_VERSION="20261228-142400";
+const APP_VERSION="20261228-143029";
 async function checkUpdate(){
   if(IN_CLAUDE || location.protocol!=="https:") return;
   try{
@@ -1640,7 +1640,8 @@ function annPaintOver(marks,k,f,a,b,col,w){ // un nuovo tratto sostituisce quell
 function annErase(box,C,x,y){ // segni sotto la gomma
   const n=+box.dataset.ann, M=annOf(n), g=annGeo(box), svg=box.querySelector(":scope>.ann-svg"); let hit=-1, bd=16;
   svg.querySelectorAll("[data-i]").forEach(e=>e.querySelectorAll("*").forEach(s=>{ const bb=s.getBBox(); if(x<bb.x-bd||x>bb.x+bb.width+bd||y<bb.y-bd||y>bb.y+bb.height+bd) return; const len=s.getTotalLength?s.getTotalLength():0; for(let d=0;d<=len;d+=5){ const p=s.getPointAtLength(d), q=Math.hypot(p.x-x,p.y-y); if(q<bd){ bd=q; hit=+e.dataset.i; } } }));
-  if(hit<0){ const c=annNear(C,x,y); if(c && x>=c.x-8 && x<=c.x+c.w+8 && y>=c.y-6 && y<=c.y+c.h+8) for(let i=M.length-1;i>=0 && hit<0;i--){ const m=M[i]; if((m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3]) hit=i; } }
+  if(hit<0){ const c=annNear(C.filter(c=>M.some(m=>(m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3])),x,y); if(c && x>=c.x-8 && x<=c.x+c.w+8 && y>=c.y-6 && y<=c.y+c.h+8) for(let i=M.length-1;i>=0 && hit<0;i--){ const m=M[i]; if((m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3]) hit=i; } }
+  if(hit<0){ let ba=1e12; svg.querySelectorAll("[data-i]").forEach(e=>{ const i=+e.dataset.i; if(!["o","r","t","s"].includes(M[i][0])) return; const b=e.getBBox(), A=b.width*b.height; if(x>=b.x && x<=b.x+b.width && y>=b.y && y<=b.y+b.height && A<ba){ ba=A; hit=i; } }); } // dentro una forma: la più piccola
   return hit<0?null:M.filter((_,i)=>i!==hit);
 }
 function annPick(box,e){ // un tocco fermo su una risposta ancora da dare la sceglie, anche con uno strumento acceso
@@ -1692,7 +1693,7 @@ function annBind(box,layer){
   layer.addEventListener("lostpointercapture",e=>end(e,true)); // dopo un pointerup normale non trova più nulla da chiudere
   let done=0; layer.onclick=e=>{ if(Date.now()-done>500 && (!ann.tool || (ann.pen && last==="touch"))) annPick(box,e); };
   layer.onpointerup=e=>{ const D=ann.drag;
-    if(D && D.id===e.pointerId && !D.moved && !D.wiped && box.dataset.wait){ ann.drag=null; if(annPick(box,e)){ done=Date.now(); return; } ann.drag=D; }
+    if(D && D.id===e.pointerId && !D.moved && D.k!=="x" && box.dataset.wait){ ann.drag=null; if(annPick(box,e)){ done=Date.now(); return; } ann.drag=D; }
     end(e,false); }; layer.onpointercancel=e=>end(e,true);
 }
 // mentre si disegna cambia solo il tratto in corso, non tutti gli altri segni

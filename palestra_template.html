@@ -939,7 +939,7 @@ const CODE_RE = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){4}$/; // alfabeto dei co
 const blankBase = () => ({1:{},2:{},3:{},4:{},5:{}});
 const blank = () => ({v:2, base:blankBase(), h:[]});
 // RIPARTENZA (chiesta di nuovo il 28/12/2026): si riparte da zero; i test precedenti restano in S.old (salvati e sincronizzati) ma non contano
-const RESET_AT = new Date("2026-12-28T15:08:00+01:00").getTime();
+const RESET_AT = new Date("2026-12-28T15:29:00+01:00").getTime();
 let S = {v:2, base:blankBase(), h:[], m:blankBase(), old:{base:blankBase(), h:[]}};
 const store = {db:null, uid:null, code:null, online:false, lastSync:null, ver:0, err:null};
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
