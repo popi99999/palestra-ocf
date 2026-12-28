@@ -932,7 +932,7 @@ const pad2 = n => String(n).padStart(2,"0");
 // S.base = conteggi delle risposte date con le versioni precedenti (senza dettaglio).
 // S.h = test fatti; dal 11/10/2026 ognuno ha id e q = [[n, esito, secondi]] (esito 1 giusta, -1 sbagliata, -2 non la sapevo, 0 non data).
 // S.m (viste, giuste, ultima giusta per domanda) si ricalcola da base + h: due dispositivi si uniscono sempre allo stesso risultato.
-const LS_KEY = "palestra-ocf-v2", LS_OLD = "palestra-ocf-v1", CODE_KEY = "palestra-ocf-code", SYNC_AT_KEY = "palestra-ocf-sync-at", LIVE_KEY = "palestra-ocf-live";
+const LS_KEY = "palestra-ocf-v2", LS_OLD = "palestra-ocf-v1", CODE_KEY = "palestra-ocf-code", SYNC_AT_KEY = "palestra-ocf-sync-at", LIVE_KEY = "palestra-ocf-live", BASE_KEY = "palestra-ocf-base";
 const CLOUD = {url:"https://owxiwgfufhqxwygysgzu.supabase.co", key:"sb_publishable_scf7sDpikMUHXqGRkoQBcA_8eoxz-yt"};
 const IN_CLAUDE = !!(window.claude && window.claude.use);
 const CODE_RE = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){4}$/; // alfabeto dei codici: niente 0, 1, I, O
@@ -943,7 +943,7 @@ const RESET_AT = new Date("2026-12-28T15:29:00+01:00").getTime();
 let S = {v:2, base:blankBase(), h:[], m:blankBase(), old:{base:blankBase(), h:[]}};
 const store = {db:null, uid:null, code:null, online:false, lastSync:null, ver:0, err:null};
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
-const lsSet = (k,v) => { try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} };
+const lsSet = (k,v) => { try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,v); return true; }catch(e){ return false; } }; // false = memoria del browser piena o bloccata
 const persisted = () => Object.assign({v:2, base:S.old.base, h:[...S.old.h, ...S.h]}, S.n && Object.keys(S.n).length ? {n:S.n} : {});
 function setSync(t){ const el=$("#sync"); if(el) el.textContent=t; }
 function hasData(s){ return s && ((s.h||[]).length || [1,2,3,4,5].some(k=>Object.keys((s.base||{})[k]||{}).length)); }
@@ -1000,9 +1000,10 @@ function cleanNotes(x){
   // note dell'Analisi errori: chiave = nome dell'argomento, valore = [ora della modifica, testo]
   // anche le etichette colorate delle domande: chiave "c:<numero>", testo "r" | "o" | "b" | "" (tolta)
   // e i segni disegnati sulle domande: chiave "d:<numero>" (vedi parts/segni.js)
+  // un'ora nel futuro (orologio sbagliato su un dispositivo) si accetta: scartarla cancellerebbe la nota anche dal server
   const o={}; if(!x || typeof x!=="object" || Array.isArray(x)) return o;
   for(const k of Object.keys(x).slice(0,20000)){ const v=x[k]; if(!Array.isArray(v) || typeof k!=="string" || k.length>300) continue;
-    const t=int(v[0],0,9e15); if(!t || t>Date.now()+864e5) continue; o[k]=[t, String(v[1]==null?"":v[1]).slice(0, k.startsWith("d:")?60000:4000)]; }
+    const t=int(v[0],0,9e15); if(!t) continue; o[k]=[t, String(v[1]==null?"":v[1]).slice(0, k.startsWith("d:")?60000:4000)]; }
   return o;
 }
 // --- unione deterministica: stesso risultato qualunque sia l'ordine dei dispositivi
@@ -1027,12 +1028,30 @@ function derive(){
     const r=m[qq[0]][n]||[0,0,0]; r[0]++; if(e===1) r[1]++; r[2]=e===1?1:0; m[qq[0]][n]=r; }
   S.m=m;
 }
-function setLocal(st){ S={v:2, base:blankBase(), h:st.h.filter(h=>h.t>=RESET_AT), old:{base:st.base, h:st.h.filter(h=>h.t<RESET_AT)}, n:st.n||{}, m:null}; derive(); }
+function setLocal(st){ S={v:2, base:blankBase(), h:st.h.filter(h=>h.t>=RESET_AT), old:{base:st.base, h:st.h.filter(h=>h.t<RESET_AT)}, n:st.n||{}, m:null}; derive(); annStale(); }
 function lsRead(){ try{ const v=lsGet(LS_KEY); if(v) return clean(JSON.parse(v)); const o=lsGet(LS_OLD); if(o) return clean(JSON.parse(o)); }catch(e){} return null; }
 function lsWrite(){
   // un'altra scheda o finestra può aver salvato dopo di noi: si unisce prima di scrivere, così nessun test si perde
   try{ const v=lsGet(LS_KEY); if(v){ const mine=clean(persisted()), m=merge(mine, clean(JSON.parse(v))); if(canon(m)!==canon(mine)) setLocal(m); } }catch(e){}
-  lsSet(LS_KEY, JSON.stringify(persisted()));
+  const full=!lsSet(LS_KEY, JSON.stringify(persisted()));
+  if(full!==store.full){ store.full=full; if(!IN_CLAUDE) setSync(syncLabel()); }
+}
+// --- segni fatti su due dispositivi prima di sincronizzarsi: di ogni domanda modificata qui si ricorda com'era all'ultima
+// sincronizzazione, così si uniscono i segni dei due invece di tenere solo quelli dell'ultimo che ha scritto
+const baseRead = () => { try{ const b=JSON.parse(lsGet(BASE_KEY)||"{}"); return b && typeof b==="object" ? b : {}; }catch(e){ return {}; } };
+const dirty=new Set();
+function markDirty(k){ if(IN_CLAUDE || dirty.has(k)) return; dirty.add(k); const b=baseRead(); if(k in b) return; b[k]=((S.n||{})[k]||[0,""])[1]; lsSet(BASE_KEY, JSON.stringify(b)); }
+function joinMarks(mine, theirs){ // mine: note di qui (modificate sul posto); theirs: note del server
+  const b=baseRead(), arr=t=>t?JSON.parse(t).map(m=>JSON.stringify(m)):[];
+  for(const k of Object.keys(b)){ const x=mine[k], y=theirs[k]; if(!x || !y || x[1]===y[1] || y[1]===b[k]) continue;
+    try{ const B=new Set(arr(b[k])), X=arr(x[1]), Y=arr(y[1]), hasX=new Set(X), hasY=new Set(Y);
+      const out=[...Y.filter(m=>!B.has(m) || hasX.has(m)), ...X.filter(m=>!B.has(m) && !hasY.has(m))], t=out.length?"["+out.join(",")+"]":"";
+      if(t.length<=ANN_MAX && t!==x[1]) mine[k]=[Math.max(x[0],y[0])+1, t]; }catch(e){} }
+}
+function marksSent(sent){ // il server ha ricevuto queste note: da qui in poi si confronta con queste
+  const b=baseRead(), K=Object.keys(b); dirty.clear(); if(!K.length) return;
+  for(const k of K){ const s=sent[k], now=(S.n||{})[k]; if(s && now && s[1]===now[1]) delete b[k]; else if(s) b[k]=s[1]; }
+  lsSet(BASE_KEY, Object.keys(b).length?JSON.stringify(b):null);
 }
 function newCode(){
   const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", v=new Uint8Array(20); crypto.getRandomValues(v);
@@ -1040,8 +1059,10 @@ function newCode(){
 }
 const normCode = c => String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").match(/.{1,4}/g)?.join("-") || "";
 // --- rete
-async function rpc(fn, body, ms=10000){
-  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(), ms), payload=JSON.stringify(body);
+async function rpc(fn, body){
+  const ctl=new AbortController(), payload=JSON.stringify(body);
+  // i segni fanno crescere i dati: con rete lenta 10 secondi fissi non bastano più e non si salverebbe mai nulla
+  const ms=10000+Math.round(Math.max(payload.length, (lsGet(LS_KEY)||"").length)/25), to=setTimeout(()=>ctl.abort(), ms);
   try{
     const r=await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":CLOUD.key,"Content-Type":"application/json"}, body:payload, signal:ctl.signal, keepalive:payload.length<60000});
     if(!r.ok){ const err=new Error("server "+r.status); err.server=true; try{ err.detail=(await r.json()).message; }catch(e){} throw err; }
@@ -1060,6 +1081,7 @@ function stamp(){ store.lastSync=Date.now(); lsSet(SYNC_AT_KEY, String(store.las
 function syncLabel(){
   if(!IN_CLAUDE && !store.code) return "dispositivo da collegare";
   const acc = store.code ? ` · account ${store.code.slice(0,4)}` : "";
+  if(store.full) return (store.code && store.online ? "salvati solo online" : "NON salvati: serve la rete, non chiudere")+` · memoria del browser piena${acc}`;
   if(store.err) return `errore di salvataggio online${acc}`;
   return store.online ? `salvati online${acc}` : `salvati sul dispositivo${acc} · in attesa di rete`;
 }
@@ -1078,12 +1100,14 @@ async function doSync(){
       // un dispositivo rimasto alla versione precedente salva ancora nel vecchio archivio: si legge anche quello e si unisce
       const old = remote && !remote.legacy ? await rpc("load_progress", {p_code:code}).catch(()=>null) : null;
       if(store.code!==code) return false;
-      const merged=merge(merge(clean(persisted()), rdata), old ? clean(old) : blank());
+      const mine=clean(persisted()); if(mine.n && rdata.n) joinMarks(mine.n, rdata.n);
+      const merged=merge(merge(mine, rdata), old ? clean(old) : blank());
       setLocal(merged); lsWrite();
-      if(remote && !remote.legacy && canon(merged)===canon(rdata)){ store.ver=ver; saved=true; break; }
+      if(remote && !remote.legacy && canon(merged)===canon(rdata)){ store.ver=ver; saved=true; marksSent(S.n||{}); break; }
+      const sent=Object.assign({}, S.n);
       const res=await rpc("save_progress2", {p_code:code, p_data:persisted(), p_ver:ver});
       if(store.code!==code) return false;
-      if(res && res.ok){ store.ver=res.ver; saved=true; }
+      if(res && res.ok){ store.ver=res.ver; saved=true; marksSent(sent); }
     }
     store.online=saved; store.err=saved?null:"conflitto";
     if(saved) stamp();
@@ -1093,19 +1117,25 @@ async function doSync(){
 }
 let syncTimer=null;
 const typingNote=()=>{ if(ann.drag) return true; const a=document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#view")); };
-let renderLater=false; // un ridisegno rimandato perché si stava scrivendo
-function safeRender(){ if(state.view==="session") return; if(typingNote() || dialogOpen()){ renderLater=true; return; } render(); }
-document.addEventListener("focusout", ()=>{ if(renderLater) setTimeout(()=>{ if(renderLater && !typingNote()){ renderLater=false; if(state.view!=="session" && !dialogOpen()) render(); } }, 250); });
-function queueSync(delay){ clearTimeout(syncTimer); syncTimer=setTimeout(async()=>{ const ch=await sync(); if(ch && state.view!=="session" && !typingNote()) render(); }, delay||0); }
+let renderTm=null, renderWait=false; // un ridisegno rimandato perché si scriveva, si segnava o c'era una finestra aperta: si riprova finché si può
+function safeRender(){
+  clearTimeout(renderTm); if(state.view==="session"){ renderWait=false; return; }
+  if(typingNote() || dialogOpen()){ renderWait=true; renderTm=setTimeout(safeRender,300); return; }
+  if(renderWait){ renderWait=false; renderTm=setTimeout(safeRender,300); return; } // appena libero si aspetta ancora un attimo: il tocco in corso va a segno
+  render();
+}
+function queueSync(delay){ clearTimeout(syncTimer); syncTimer=setTimeout(async()=>{ const ch=await sync(); if(ch) safeRender(); }, delay||0); }
 async function syncNow(ms){ if(IN_CLAUDE || !store.code) return; await Promise.race([sync(), new Promise(r=>setTimeout(r, ms||6000))]); }
 // --- test in corso: salvato a ogni risposta, così non si perde se l'app viene chiusa
+// si toglie solo il proprio: un test non ancora riaperto, o di un'altra scheda, deve restare
+function clearLive(id){ try{ const L=JSON.parse(lsGet(LIVE_KEY)||"null"); if(L && id && L.id===id) lsSet(LIVE_KEY, null); }catch(e){} }
 function saveLive(){
   const T=state.T;
-  if(!T || T.done || !T.t0){ lsSet(LIVE_KEY, null); return; }
+  if(!T || T.done || !T.t0){ if(T) clearLive(T.id); return; }
   const now=Date.now(), at=T.hiddenAt||now; // tempo trascorso senza contare le pause (app nascosta)
   lsSet(LIVE_KEY, JSON.stringify({id:T.id, kind:T.kind, title:T.title, meta:T.meta, fb:T.fb, t0:T.t0, started:T.started||T.t0, i:T.i, saved:now,
     el:Math.max(0,at-T.t0), qel:Math.max(0,at-T.qStart), limit:T.limit||null, perQ:T.perQ||null, goal:T.goal||null, timeUp:!!T.timeUp, chain:T.chain?{m:T.chain.m, b:T.chain.b||0, br:T.chainBroken!=null?T.chainBroken:null, be:T.bonusEnd!=null?T.bonusEnd:null}:null,
-    items:T.items.map(x=>[x.n, x.pick, x.locked?1:0, x.spent==null?null:x.spent, x.order?x.order.join(""):null])}));
+    items:T.items.map(x=>[x.n, x.pick, x.locked?1:0, x.spent==null?null:x.spent, x.order?x.order.join(""):null, x.exp?1:0])}));
 }
 function recoverLive(){
   let L=null; try{ L=JSON.parse(lsGet(LIVE_KEY)||"null"); }catch(e){}
@@ -1120,19 +1150,37 @@ function recoverLive(){
 }
 // --- aggiornamento automatico: una scheda o un'app rimasta aperta passa da sola alla versione nuova
 const APP_VERSION="/*__VERSION__*/";
+// quando esce una versione nuova la pagina si aggiorna da sola: prima si scarica e si controlla che sia davvero quella nuova,
+// poi si ricarica appena non si sta facendo niente, tornando nello stesso punto
+const UPD_KEY="palestra-ocf-upd", BACK_KEY="palestra-ocf-back";
+let updReady=null, updBusy=false, updWait=0;
 async function checkUpdate(){
-  if(IN_CLAUDE || location.protocol!=="https:") return;
+  if(IN_CLAUDE || !/^https?:$/.test(location.protocol) || updBusy) return;
+  updBusy=true;
   try{
-    const r=await fetch("version.txt?t="+Date.now(), {cache:"no-store"}); if(!r.ok) return;
-    const v=(await r.text()).trim();
-    // mai durante un test o sul riepilogo appena finito: si aspetta il prossimo controllo
-    if(/^[0-9-]+$/.test(v) && v!==APP_VERSION && state.view!=="session" && state.view!=="riepilogo" && !(state.T && !state.T.done) && !dialogOpen() && !typingNote() && !exporting && !(typeof rxBusy!=="undefined" && rxBusy)){
-      // un solo tentativo per versione (niente ricariche a ripetizione se la rete serve ancora la copia vecchia)
-      let tried=null; try{ tried=sessionStorage.getItem("palestra-ocf-upd"); sessionStorage.setItem("palestra-ocf-upd", v); }catch(e){}
-      if(tried===v) return;
-      lsWrite(); location.replace(location.pathname+"?v="+v);
+    if(!updReady && Date.now()>=updWait){
+      const r=await fetch("version.txt?t="+Date.now(), {cache:"no-store"}), v=r.ok?(await r.text()).trim():"";
+      if(/^[0-9-]+$/.test(v) && v!==APP_VERSION){
+        updWait=Date.now()+60000; // se il sito dà ancora la copia vecchia si riprova fra un minuto
+        const pg=await fetch("index.html?v="+v+"&t="+Date.now(), {cache:"no-store"});
+        if(pg.ok && (await pg.text()).includes(`APP_VERSION="${v}"`)) updReady=v;
+      }
     }
-  }catch(e){}
+  }catch(e){} finally{ updBusy=false; }
+  applyUpdate();
+}
+function applyUpdate(){
+  // mai durante un test, sul riepilogo appena finito o mentre si segna una domanda: si aspetta che tu abbia finito
+  if(!updReady || state.view==="session" || state.view==="riepilogo" || (state.T && !state.T.done) || dialogOpen() || typingNote() || document.querySelector("#view .ann-bar") || exporting || (typeof rxBusy!=="undefined" && rxBusy)) return;
+  const v=updReady; updReady=null;
+  try{ const [o,c]=(sessionStorage.getItem(UPD_KEY)||"").split("|"), n=o===v?(+c||1):0; if(n>=3) return; sessionStorage.setItem(UPD_KEY, v+"|"+(n+1)); // mai ricariche a ripetizione
+    const B=state.browse; sessionStorage.setItem(BACK_KEY, JSON.stringify({view:state.view, y:window.scrollY, b:{q:B.q,page:B.page,ids:B.ids,label:B.label,back:B.back,err:B.err,seg:B.seg}})); }catch(e){ return; }
+  lsWrite(); location.replace(location.pathname+"?v="+v);
+}
+function backAfterUpdate(){ // dopo l'aggiornamento: stessa pagina, stessa altezza
+  let k=null; try{ k=JSON.parse(sessionStorage.getItem(BACK_KEY)||"null"); sessionStorage.removeItem(BACK_KEY); }catch(e){}
+  if(!k || !["ordine","salvate","sfoglia","stats"].includes(k.view)) return;
+  Object.assign(state.browse, k.b); state.view=k.view; render(); requestAnimationFrame(()=>window.scrollTo(0,k.y||0));
 }
 // --- finestre aperte insieme (stesso browser): una risponde se il test in sospeso è il suo, così non lo si chiude a metà
 const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("palestra-ocf") : null;
@@ -1148,7 +1196,7 @@ function liveElsewhere(id){
 }
 function resumeLive(L){
   // riapre il test esattamente dov'era: stesse domande, ordine, risposte, tempo e correzione
-  const items=L.items.map(([n,p,lk,sp,od])=>({n:qn(n), pick:[0,1,2,3,-2].includes(p)?p:null, locked:!!lk, spent:sp==null?null:int(sp,0,86400), timeout:false,
+  const items=L.items.map(([n,p,lk,sp,od,ex])=>({n:qn(n), pick:[0,1,2,3,-2].includes(p)?p:null, locked:!!lk, spent:sp==null?null:int(sp,0,86400), timeout:false, exp:!!ex,
     order:typeof od==="string"&&/^[0-3]{4}$/.test(od)&&new Set(od).size===4?[...od].map(Number):shuffle([0,1,2,3])})).filter(x=>x.n);
   if(!items.length) return false;
   // int() porta null al minimo (null -> 1): qui un valore assente deve restare assente
@@ -1168,6 +1216,7 @@ async function recoverLiveSafe(){
   if(!L) return;
   if((+L.started||+L.t0||0)<RESET_AT){ lsSet(LIVE_KEY,null); return; } // un test iniziato prima della ripartenza non torna
   if(await liveElsewhere(L.id)) return; // è il test di un'altra finestra ancora aperta: lo salverà lei
+  { let N=null; try{ N=JSON.parse(lsGet(LIVE_KEY)||"null"); }catch(e){} if(!N || N.id!==L.id) return; } // durante l'attesa ne è già cominciato un altro
   // su iPad Safari ricarica da solo le pagine rimaste in background: il test si riprende invece di chiuderlo
   if(L.kind!=="sim" && Array.isArray(L.items) && L.items.length && state.view!=="session" && !(state.T && !state.T.done)){
     try{ if(resumeLive(L)) return; }catch(e){}
@@ -1185,7 +1234,7 @@ async function initStore(){
   window.addEventListener("storage", e=>{
     // un'altra scheda ha salvato: si uniscono i suoi progressi a quelli di questa
     if(e.key!==LS_KEY || !e.newValue) return;
-    try{ const mine=clean(persisted()), m=merge(mine, clean(JSON.parse(e.newValue))); if(canon(m)!==canon(mine)){ setLocal(m); if(state.view!=="session" && !dialogOpen() && !typingNote()) render(); } }catch(_){}
+    try{ const mine=clean(persisted()), m=merge(mine, clean(JSON.parse(e.newValue))); if(canon(m)!==canon(mine)){ setLocal(m); safeRender(); } }catch(_){}
   });
   { const n=S.h.length; await recoverLiveSafe(); if(S.h.length>n && state.view!=="session" && !dialogOpen()) render(); }
   if(!IN_CLAUDE){
@@ -1196,7 +1245,9 @@ async function initStore(){
     window.addEventListener("focus", ()=>{ queueSync(300); checkUpdate(); });
     window.addEventListener("pageshow", ()=>{ queueSync(0); checkUpdate(); });
     window.addEventListener("online", ()=>queueSync(0));
-    setInterval(()=>{ if(document.visibilityState==="visible" && state.view!=="session"){ queueSync(0); checkUpdate(); } }, 60000);
+    setInterval(()=>{ if(document.visibilityState==="visible" && state.view!=="session") queueSync(0); }, 60000);
+    setInterval(()=>{ if(document.visibilityState==="visible") checkUpdate(); }, 20000);
+    checkUpdate();
     if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
     return;
   }
@@ -1268,7 +1319,7 @@ function openSyncDialog(){
     <div class="field" style="margin-top:18px"><label for="sync-in">Vuoi usare un altro account?</label><input id="sync-in" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="hint" id="sync-hint">I progressi di questo dispositivo vengono uniti a quelli del codice inserito, niente va perso.</span></div>`,
     actions:[{label:"Chiudi"},{label:"Sincronizza ora"},{label:"Usa questo codice",primary:true}]});
   $("#sync-copy").onclick=()=>{ const c=store.code; navigator.clipboard?.writeText(c).then(()=>{ $("#sync-copy").innerHTML=icon("check")+" Copiato"; }).catch(()=>{ const r=document.createRange(); r.selectNodeContents($("#sync-code")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }); };
-  $('#dlg [data-a="1"]').onclick=async e=>{ e.currentTarget.disabled=true; e.currentTarget.textContent="Sincronizzo…"; await sync(); closeDialog(); if(state.view!=="session") render(); openSyncDialog(); };
+  $('#dlg [data-a="1"]').onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Sincronizzo…"; await sync(); if(!b.isConnected) return safeRender(); closeDialog(); if(state.view!=="session") render(); openSyncDialog(); }; // finestra chiusa nel frattempo: non si riapre
   $("#dlg .btn-filled").onclick=async e=>{
     const b=e.currentTarget; b.disabled=true; b.textContent="Collego…";
     const r=await linkCode($("#sync-in").value, false);
@@ -1307,16 +1358,16 @@ function setNavActive(){
 function go(v){
   if(state.T && !state.T.done && state.view==="session"){ return askLeave(v); }
   if(!["ordine","salvate","sfoglia","stats","test"].includes(v)) v = v==="tests"?"stats":"ordine"; // le vecchie pagine non sono più nel menu
-  state.view=v; closeDrawerMobile(); render(); window.scrollTo(0,0);
+  screenChanged(); state.view=v; closeDrawerMobile(); render(); window.scrollTo(0,0); setTimeout(applyUpdate,50);
 }
 document.querySelectorAll("[data-nav]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); if(["sfoglia","salvate"].includes(a.dataset.nav)) Object.assign(state.browse,{ids:null,label:"",page:0,q:"",err:false,seg:false}); go(a.dataset.nav); }));
 $("#hdr-sync").onclick=openSyncDialog; $("#hdr-status").onclick=openSyncDialog; $("#nav-sync").onclick=()=>{ closeDrawerMobile(); openSyncDialog(); };
 // dimensione del testo: dal 100% al 200%, ricordata sul dispositivo
 const ZOOM_KEY="palestra-ocf-zoom", ZOOMS=[1,1.15,1.3,1.5,1.75,2,2.25,2.5,2.75,3];
-function updNarrow(){ const m=document.querySelector("main"); if(!m) return; const z=+getComputedStyle(document.documentElement).getPropertyValue("--zoom")||1; document.documentElement.classList.toggle("narrow", m.clientWidth/z < 1050); }
+function updNarrow(){ const m=document.querySelector("main"); if(!m) return; const z=Math.min(curZoom(), Math.max(1, m.clientWidth/300)); document.querySelectorAll(".page").forEach(el=>el.style.zoom=String(z)); /* la pagina non si ingrandisce oltre ciò che lo schermo contiene, se no le parole si spezzano e i bordi escono; domande e risposte seguono comunque --zoom */ document.documentElement.classList.toggle("narrow", m.clientWidth/z < 1050); }
 window.addEventListener("resize", updNarrow);
 function curZoom(){ return +getComputedStyle(document.documentElement).getPropertyValue("--zoom")||1; }
-function applyZoom(z){ z=ZOOMS.includes(z)?z:1; document.documentElement.style.setProperty("--zoom", z); const dz=Math.min(z,1.5); document.documentElement.style.setProperty("--dz", dz); document.querySelectorAll(".page").forEach(el=>el.style.zoom=String(z)); document.querySelectorAll(".dialog").forEach(el=>el.style.zoom=String(dz)); /* le finestre si ingrandiscono al massimo del 150%, se no non ci stanno nello schermo */ document.documentElement.classList.toggle("zoom-big", z>=1.3); document.documentElement.style.setProperty("--tbz", (Math.min(z,1.15)/z).toFixed(3)); /* la barra in basso resta compatta */ lsSet(ZOOM_KEY, String(z)); updNarrow(); const p=Math.round(z*100)+"%"; ["#z-val","#nz-val","#fz-val"].forEach(s=>{ const el=$(s); if(el) el.textContent=p; }); if(state.view==="stats") render(); }
+function applyZoom(z){ z=ZOOMS.includes(z)?z:1; document.documentElement.style.setProperty("--zoom", z); const dz=Math.min(z,1.5); document.documentElement.style.setProperty("--dz", dz); document.querySelectorAll(".dialog").forEach(el=>el.style.zoom=String(dz)); /* le finestre si ingrandiscono al massimo del 150%, se no non ci stanno nello schermo */ document.documentElement.classList.toggle("zoom-big", z>=1.3); document.documentElement.style.setProperty("--tbz", (Math.min(z,1.15)/z).toFixed(3)); /* la barra in basso resta compatta */ lsSet(ZOOM_KEY, String(z)); updNarrow(); const p=Math.round(z*100)+"%"; ["#z-val","#nz-val","#fz-val"].forEach(s=>{ const el=$(s); if(el) el.textContent=p; }); if(state.view==="stats") render(); }
 function stepZoom(d){ const cur=+getComputedStyle(document.documentElement).getPropertyValue("--zoom")||1; const i=Math.max(0,Math.min(ZOOMS.length-1, ZOOMS.indexOf(ZOOMS.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a))+d)); applyZoom(ZOOMS[i]); }
 ["#z-plus","#nz-plus","#f-plus"].forEach(s=>$(s).onclick=()=>stepZoom(1)); ["#z-minus","#nz-minus","#f-minus"].forEach(s=>$(s).onclick=()=>stepZoom(-1));
 $("#f-exit").onclick=()=>{ if(state.view==="session" && state.T && !state.T.done) askEnd(); };
@@ -1370,15 +1421,28 @@ function setMateria(m){
 document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-mat]"); if(b) setMateria(+b.dataset.mat); });
 const head = (ic,t) => `${MAT_VIEWS.includes(state.view)?matTabs():""}<div class="pagehead">${icon(ic)}<h1>${t}</h1></div>`;
 
+/* ================= doppio tocco ================= */
+// due tocchi veloci nello stesso punto: se il primo ha già cambiato schermata, il secondo non deve cadere su quello che è comparso lì sotto (es. una risposta)
+let tapNow=null, tapGone=null, tapGhost=false;
+const screenChanged=()=>{ tapGone=tapNow; };
+["pointerdown","click"].forEach(ev=>document.addEventListener(ev, e=>{
+  if(!e.isTrusted || (ev==="click" && e.detail===0)) return; // clic da tastiera o dal codice
+  const g=!!tapGone && Date.now()-tapGone.t<400 && Math.hypot(e.clientX-tapGone.x, e.clientY-tapGone.y)<24;
+  if(ev==="pointerdown") tapGhost=g;
+  if(g || tapGhost){ e.stopPropagation(); if(ev==="click") e.preventDefault(); return; }
+  tapGone=null; tapNow={t:Date.now(), x:e.clientX, y:e.clientY}; // un tocco altrove: non è più un doppio tocco
+}, true));
+
 /* ================= dialog ================= */
 function dialog({title, body, actions}){
+  screenChanged();
   $("#dlg").innerHTML = `<div class="dialog-scrim"><div class="dialog" style="zoom:${Math.min(curZoom(),1.5)}" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><h2 id="dlg-t">${title}</h2><div class="body">${body}</div><div class="actions">${actions.map((a,i)=>`<button class="btn ${a.primary?"btn-filled":"btn-text"}" data-a="${i}">${a.label}</button>`).join("")}</div></div></div>`;
   actions.forEach((a,i)=>$(`[data-a="${i}"]`).onclick=()=>{ closeDialog(); a.run&&a.run(); });
   $("#dlg .dialog-scrim").onclick=e=>{ if(e.target===e.currentTarget) closeDialog(); };
   const p=$("#dlg .btn-filled"); if(p) p.focus();
 }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && dialogOpen()) closeDialog(); });
-function closeDialog(){ $("#dlg").innerHTML=""; }
+function closeDialog(){ screenChanged(); $("#dlg").innerHTML=""; }
 function dialogOpen(){ return !!$("#dlg").innerHTML; }
 
 /*__SEGNI_JS__*/
@@ -1706,7 +1770,7 @@ function renderMateria(){
 // ETICHETTE COLORATE: come conosci una domanda, scelta da te durante il test (sincronizzate insieme alle note)
 const TAGS={s:{t:"Salvate",p:"salvate",c:"#1565c0"}};
 function tagOf(n){ const v=(S.n||{})["c:"+n]; return v && TAGS[v[1]] ? v[1] : ""; }
-function setTag(n,t){ if(!S.n) S.n={}; S.n["c:"+n]=[Date.now(), tagOf(n)===t?"":t]; lsWrite(); pushAll(); }
+function setTag(n,t){ if(!S.n) S.n={}; const old=S.n["c:"+n]; S.n["c:"+n]=[Math.max(Date.now(),(old?old[0]:0)+1), tagOf(n)===t?"":t]; lsWrite(); pushAll(); }
 function tagged(m,t,scope){ return (scope||BY_MAT[m]).filter(n=>tagOf(n)===t); }
 function openTag(m,t,scope,where){ const ids=tagged(m,t,scope), N=ids.length, tr=state.train||{}; if(!N) return; where=where||`Materia ${m}`; // scope: solo le domande di un blocco
   dialog({title:`Domande ${TAGS[t].p} · ${TAGS[t].t}`, body:`<p style="margin:0 0 12px">Hai <b>${N}</b> ${pl(N,"domanda","domande")} in ${where} con l'etichetta <b style="color:${TAGS[t].c}">${TAGS[t].t}</b>.</p>
@@ -1853,7 +1917,7 @@ function sessionMeta(keys, w, src){
   const tr=state.train, sel=keys&&keys.length?keys.map(k=>k.split(":").map(Number)):null;
   return {w:w||"all", tm:tr.time, fb:tr.fb?1:0, selC:sel?[...new Set(sel.map(x=>x[0]))]:null, selS:sel?[...new Set(sel.map(x=>x[1]))]:null, src:src||"bar", ord:tr.ord||"rand"};
 }
-function readIds(ids,label){ state.browse.ids=ids.slice(); state.browse.label=label; state.browse.page=0; state.browse.q=""; state.browse.back="ordine"; go("sfoglia"); }
+function readIds(ids,label){ state.browse.ids=ids.slice(); state.browse.label=label; state.browse.page=0; state.browse.q=""; state.browse.err=state.browse.seg=false; state.browse.back="ordine"; go("sfoglia"); }
 function openGroupDialog(ids,label){
   const s=gstats(ids), err=ids.filter(n=>{ const r=S.m[Q[n-1][0]][n]; return r&&!r[2]; }), nuovi=ids.filter(n=>!S.m[Q[n-1][0]][n]);
   dialog({title:`Test · ${esc(label)}`, body:`
@@ -1940,7 +2004,7 @@ function renderStats(){
   const st=h=>h.start||(h.t-h.sec*1000), nQ=sess.reduce((a,h)=>a+h.n,0);
   const days=new Set(sess.map(h=>dayKey(st(h))));
   const last=sess.slice(-30);
-  const perf=last.map(h=>({x:new Date(st(h)).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"}), y:(c=>c.answered?Math.round(c.ok/c.answered*100):0)(sessCounts(h)), tip:(c=>`<b>${esc(h.title)}</b><br>${dmy(st(h))} ${hm(st(h))}<br>${c.ok}/${c.answered} giuste · <b>${c.answered?Math.round(c.ok/c.answered*100):0}%</b><br>${Math.round(h.sec/h.n)} s a domanda`)(sessCounts(h))}));
+  const perf=last.filter(h=>sessCounts(h).answered).map(h=>({x:new Date(st(h)).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"}), y:(c=>c.answered?Math.round(c.ok/c.answered*100):0)(sessCounts(h)), tip:(c=>`<b>${esc(h.title)}</b><br>${dmy(st(h))} ${hm(st(h))}<br>${c.ok}/${c.answered} giuste · <b>${c.answered?Math.round(c.ok/c.answered*100):0}%</b><br>${Math.round(h.sec/h.n)} s a domanda`)(sessCounts(h))}));
   const speed=last.map(h=>({x:new Date(st(h)).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"}), y:Math.round(h.sec/h.n*10)/10, tip:`<b>${esc(h.title)}</b><br>${dmy(st(h))} ${hm(st(h))}<br><b>${(Math.round(h.sec/h.n*10)/10).toLocaleString("it-IT")} s</b> a domanda · totale ${mmss(h.sec)}`}));
   const speedSc=niceScale(Math.max(goal60()/60*2, ...speed.map(p=>p.y))*1.1);
   const dayRows=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-i); const k=dayKey(d); const hs=sess.filter(h=>dayKey(st(h))===k);
@@ -1981,7 +2045,7 @@ function renderStats(){
 }
 
 /* ================= TEST FATTI ================= */
-const SRC_L={giorno:"Blocchi del giorno", stelle:"Blocchi delle salvate", ordine:"Studia in ordine", bar:"Barra allenamento", cat:"Allenati su una categoria", group:"Allenati su una parte", "home-new":"Home: mai fatte", "home-err":"Home: sbagliate", redo:"Rifai le sbagliate", worst:"Sbagliate più spesso", pdf:"Allenamento sul PDF", catena:"Catena", blk:"Blocco", day:"Ripasso del giorno", tag:"Etichetta colorata"};
+const SRC_L={giorno:"Blocchi del giorno", stelle:"Blocchi delle salvate", ordine:"Studia in ordine", "ordine-errori":"Studia quelle che sbagli di più", bar:"Barra allenamento", cat:"Allenati su una categoria", group:"Allenati su una parte", "home-new":"Home: mai fatte", "home-err":"Home: sbagliate", redo:"Rifai le sbagliate", worst:"Sbagliate più spesso", pdf:"Allenamento sul PDF", catena:"Catena", blk:"Blocco", day:"Ripasso del giorno", tag:"Domande salvate"};
 const WHICH_TXT={all:"tutte", new:"mai fatte", err:"sbagliate", worst:"sbagliate più spesso", redo:"da rivedere"};
 const TIME_TXT={free:"cronometro libero", q60:"60 s a domanda", q85:"85 s a domanda", tot:"tempo totale d'esame"};
 function sessList(){ return S.h.filter(h=>h.k!=="sim" && h.n>0 && (h.ms||[5]).includes(ONLY)).slice().sort((a,b)=>b.t-a.t); }
@@ -1990,18 +2054,18 @@ function sessCounts(h){
   return q.length ? {ok:c(1), err:c(-1), nls:c(-2), nd:c(0), answered:q.length-c(0)} : {ok:h.ok, err:null, nls:null, nd:null, answered:h.n};
 }
 function selText(h){
-  if(h.selC===null) return "Tutte le categorie";
+  if(h.selC===null && !["ordine","ordine-errori","tag","stelle"].includes(h.src)) return "Tutte le categorie"; // un blocco o le salvate non sono tutta la materia
   if(Array.isArray(h.selC) && h.selC.length) return h.selC.map(i=>CONT[i]).filter(Boolean).join(" · ");
   if(Array.isArray(h.cats) && h.cats.length) return h.cats.map(i=>CONT[i]).filter(Boolean).join(" · ");
   return "";
 }
 function testRow(h, num){
-  const st=h.start||(h.t-h.sec*1000), c=sessCounts(h), p=c.answered?Math.round(c.ok/c.answered*100):0, goal=h.goal||goalFor(h.n);
+  const st=h.start||(h.t-h.sec*1000), c=sessCounts(h), p=c.answered?Math.round(c.ok/c.answered*100):null, goal=h.goal||goalFor(h.n);
   return `<button class="test-row" data-test="${esc(skey(h))}">
     <span class="test-row__n">#${num}</span>
     <span class="test-row__when"><b>${dmy(st)}</b><span>${hm(st)}–${hm(h.t)} · ${mmss(h.sec)}</span></span>
     <span class="test-row__what"><span class="test-row__title"><b>${esc(h.title.replace(/ \(interrotto\)$/,""))}</b>${h.cut?'<i class="tag-cut">interrotto</i>':""}</span><span>${esc(selText(h))}</span></span>
-    <span class="test-row__score ${p>=80?"ok":p>=60?"mid":"ko"}"><b>${c.ok}/${c.answered}</b><span>${p}%</span></span>
+    <span class="test-row__score ${p===null?"":p>=80?"ok":p>=60?"mid":"ko"}"><b>${c.ok}/${c.answered}</b><span>${p===null?"non date":p+"%"}</span></span>
     <span class="test-row__goal ${h.sec<=goal?"ok":"ko"}">${icon(h.sec<=goal?"flag":"schedule")}${h.sec<=goal?"in obiettivo":"+"+mmss(h.sec-goal)}</span>
     <span class="test-row__go">${icon("chevron_right")}</span></button>`;
 }
@@ -2017,7 +2081,7 @@ function testsListHTML(){
   const days=new Map(); list.forEach((h,i)=>{ const k=dayKey(h.start||(h.t-h.sec*1000)); if(!days.has(k)) days.set(k,[]); days.get(k).push({h,num:list.length-i}); });
   return [...days.entries()].map(([k,items])=>{ const d=new Date(k+"T12:00:00"), tot=dayTotals(items.map(x=>x.h));
     return `<div class="day-block"><div class="day-head"><span class="day-head__date">${icon("event")}<b>${(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</b></span>
-      <span class="day-head__stats"><span><b>${tot.tests}</b> ${tot.tests===1?"test":"test"}</span><span><b>${tot.n}</b> domande</span><span class="${tot.pct>=80?"ok":tot.pct>=60?"mid":"ko"}"><b>${tot.pct}%</b> giuste</span><span><b>${hmin(tot.sec)}</b> di studio</span><span><b>${tot.inGoal}/${tot.tests}</b> in obiettivo</span></span></div>
+      <span class="day-head__stats"><span><b>${tot.tests}</b> ${tot.tests===1?"test":"test"}</span><span><b>${tot.n}</b> ${pl(tot.n,"domanda","domande")}</span><span class="${!tot.ans?"":tot.pct>=80?"ok":tot.pct>=60?"mid":"ko"}"><b>${tot.ans?tot.pct+"%":"–"}</b> giuste</span><span><b>${hmin(tot.sec)}</b> di studio</span><span><b>${tot.inGoal}/${tot.tests}</b> in obiettivo</span></span></div>
       <div class="test-list">${items.map(x=>testRow(x.h, x.num)).join("")}</div></div>`; }).join("");
 }
 function bindTestRows(){ document.querySelectorAll("[data-test]").forEach(b=>b.onclick=()=>{ state.testKey=b.dataset.test; state.testBack=state.view; go("test"); }); }
@@ -2055,7 +2119,7 @@ function renderTestDetail(){
       <div class="stat-card stat-card--visualizzati"><span class="stat-card__icon">${icon("visibility")}</span><span class="stat-card__label">Domande</span><span class="stat-card__value">${h.n}</span></div>
       <div class="stat-card stat-card--esatte"><span class="stat-card__icon">${icon("check_circle")}</span><span class="stat-card__label">Giuste</span><span class="stat-card__value">${c.ok}</span></div>
       <div class="stat-card stat-card--errate"><span class="stat-card__icon">${icon("cancel")}</span><span class="stat-card__label">Sbagliate</span><span class="stat-card__value">${c.err==null?h.n-h.ok:c.err+c.nls}</span>${c.nls?`<span class="stat-card__sub">di cui ${c.nls} "non la sapevo"</span>`:""}</div>
-      <div class="stat-card stat-card--perc"><span class="stat-card__icon">${icon("verified")}</span><span class="stat-card__label">Percentuale</span><span class="stat-card__value">${h.n?Math.round(c.ok/h.n*100):0}<span class="of">%</span></span><span class="stat-card__sub">${c.ok} su ${h.n} giuste${c.nd?` · ${c.nd} non date`:""}</span></div>
+      <div class="stat-card stat-card--perc"><span class="stat-card__icon">${icon("verified")}</span><span class="stat-card__label">Percentuale</span><span class="stat-card__value">${c.answered?Math.round(c.ok/c.answered*100):0}<span class="of">%</span></span><span class="stat-card__sub">${c.ok} su ${c.answered} ${pl(c.answered,"risposta","risposte")}${c.nd?` · ${c.nd} non ${pl(c.nd,"data","date")}`:""}</span></div>
     </div>
     <div class="tempo-row">${icon("timer")}<span>Inizio <b>${hm(st)}</b> · fine <b>${hm(h.t)}</b></span><span class="sep">·</span><span>durata <b>${mmss(h.sec)}</b></span><span class="sep">·</span><span>media <b>${h.n?Math.round(h.sec/h.n):0} s</b> a domanda</span><span class="sep">·</span><span>obiettivo max <b>${mmss(goal)}</b></span>${h.sec<=goal?`<span class="goal-ok">${icon("check_circle")} dentro l'obiettivo</span>`:`<span class="goal-ko">${icon("schedule")} oltre di ${mmss(h.sec-goal)}</span>`}</div>
     <div class="tmeta">
@@ -2303,7 +2367,7 @@ function orderInsights(m){
   S.h.filter(h=>["ordine","ordine-errori"].includes(h.src)).forEach(h=>{
     (h.q||[]).forEach(x=>{ if(!allowed.has(x[0]) || !x[1]) return;
       if(dayKey(h.start||h.t)===today && first.has(x[0]) && dayKey(first.get(x[0]))===today) seenToday.add(x[0]);
-      if(x[1]===-1) errors.set(x[0],(errors.get(x[0])||0)+1);
+      if(x[1]===-1 || x[1]===-2) errors.set(x[0],(errors.get(x[0])||0)+1);
     });
   });
   return {today:newToday.size, yesterday, newToday, worst:[...errors].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).map(x=>x[0])};
@@ -2314,8 +2378,8 @@ function ordBlocksHtml(m){
   if(O.G.every(g=>g.name==="Argomenti" && g.label)){
     const insights=orderInsights(m);
     return `<div class="ordblk ordblk--named"><div class="ob-head"><span class="ob-ic" aria-hidden="true">${icon("format_list_numbered")}</span><span class="sb-txt"><b>Studia in ordine</b> <span style="font-size:14px">· ${insights.today} domande nei nuovi blocchi di oggi</span></span></div>
-      <p class="hint" style="margin:10px 0 0">Viola · completati per la prima volta oggi. Lilla · completati per la prima volta ieri.</p>${O.all.map(b=>{ const x=blockName(m,b.i,b.label), nt=b.ids.some(n=>insights.newToday.has(n)), ny=!nt && b.ids.some(n=>insights.yesterday.has(n));
-        return `${x.k===0?`${b.i?"</div>":""}<div class="ob-grid ob-group">`:""}<button type="button" class="ob-blk ob-topic ${b.st} ${nt?"ob-newtoday":ny?"ob-yesterday":""} ${b.i===next?"next":""}" data-ordblk="${b.i}" title="${esc(b.label)}"><span class="ob-nome">${esc(x.nome)}</span><span class="ob-topic-label">${esc(x.det)}</span>${nt||ny?`<span class="ob-yesterday-label">${nt?"Nuovo oggi":"Nuovo ieri"}</span>`:""}</button>`; }).join("")}</div><div style="margin-top:18px"><button class="btn btn-filled" id="order-worst" ${insights.worst.length?"":"disabled"}>Studia quelle che sbagli di più</button>${insights.worst.length?"":`<p class="hint">Gli errori di questi blocchi si accumulano qui quando rispondi.</p>`}</div></div>`;
+      <p class="hint" style="margin:10px 0 0">Viola · completati per la prima volta oggi. Lilla · completati per la prima volta ieri. Pieno a metà · iniziati.</p><div class="ob-boxes">${O.all.map(b=>{ const x=blockName(m,b.i,b.label), nt=b.ids.some(n=>insights.newToday.has(n)), ny=!nt && b.ids.some(n=>insights.yesterday.has(n));
+        return `${x.k===0?`${b.i?"</div></section>":""}<section class="ob-box"><h3>${esc(x.g||x.nome)}</h3><div class="ob-nums">`:""}<button type="button" class="ob-blk ob-topic ${b.st} ${nt?"ob-newtoday":ny?"ob-yesterday":""} ${b.i===next?"next":""}" data-ordblk="${b.i}" title="${esc(b.label)}" aria-label="${esc(x.nome)}: ${esc(x.det)}${nt?", nuovo oggi":ny?", nuovo ieri":b.st==="part"?", iniziato":b.st?", completato":""}">${x.k+1}</button>`; }).join("")}</div></section></div><div style="margin-top:18px"><button class="btn btn-filled" id="order-worst" ${insights.worst.length?"":"disabled"}>Studia quelle che sbagli di più</button>${insights.worst.length?"":`<p class="hint">Gli errori di questi blocchi si accumulano qui quando rispondi.</p>`}</div></div>`;
   }
   const blk=b=>`<button class="ob-blk ${b.st} ${b.i===next?"next":""}" data-ordblk="${b.i}">${b.st==="ok"||b.st==="ko"?"✓ ":""}${b.i+1}<small>${b.st==="ok"||b.st==="ko"?`${b.ok}/${b.ids.length}`:b.st==="part"?`fatte ${b.f}/${b.ids.length}`:`${b.ids.length} dom.`}</small></button>`;
   return `<div class="ordblk"><div class="ob-head"><span class="ob-ic" aria-hidden="true">${icon("format_list_numbered")}</span><span class="sb-txt"><b>Studia in ordine</b><small>Prima le uguali, poi la stessa risposta, poi lo stesso argomento</small></span>
@@ -2430,7 +2494,7 @@ function startSession(cfg){
   if(!cfg.ids.length) return;
   recoverLive(); // un test interrotto rimasto in sospeso si salva prima di cominciarne un altro
   state.T={id:sid(), meta:Object.assign(defaultMeta(cfg), cfg.meta||{}), goal:goalFor(cfg.ids.length), kind:cfg.kind, title:cfg.title, items:cfg.ids.map(n=>({n, order:shuffle([0,1,2,3]), pick:null, locked:false, timeout:false})), i:0, fb:cfg.fb, limit:cfg.limit||null, perQ:cfg.perQ||null, t0:Date.now(), started:Date.now(), qStart:Date.now(), done:false, chain:cfg.chain||null};
-  state.view="session"; closeDrawerMobile(); render(); window.scrollTo(0,0); saveLive();
+  screenChanged(); state.view="session"; closeDrawerMobile(); render(); window.scrollTo(0,0); saveLive();
 }
 function elapsed(){ return (Date.now()-state.T.t0)/1000; }
 function setTimer(txt, low){ const el=$("#timer-v"); if(el){ el.textContent=txt; el.parentNode.classList.toggle("low",!!low); } }
@@ -2487,7 +2551,7 @@ function renderSession(){
     if(bonusDone) bar=bar.replace(/<button class="btn btn-filled" id="next"[^>]*>[^<]*<\/button>/, `<button class="btn btn-filled" id="next">${icon("replay")} Ricomincia il blocco</button>`);
     else if(broken) bar=bar.replace(/<button class="btn btn-filled" id="next"[^>]*>[^<]*<\/button>/, `<button class="btn btn-outlined" id="chain-restart">${icon("replay")} Ricomincia il blocco</button><button class="btn btn-filled" id="next">Vai avanti ${icon("chevron_right")}</button>`);
   }
-  const note = it.pick===-2?`<div class="alert alert-nonloso">${icon("lightbulb")}<span>Segnata come <b>sbagliata</b>: la risposta giusta è quella in verde. Fissa le parole chiave e vai avanti, la ritrovi in "Ripassa le sbagliate".</span></div>` : it.timeout?`<div class="alert" style="border-color:var(--nondata);color:var(--nondata)">${icon("timer_off")}<span>Tempo scaduto: il quesito resta senza risposta. Prosegui con il prossimo o termina la sessione.</span></div>`:"";
+  const note = it.pick===-2?`<div class="alert alert-nonloso">${icon("lightbulb")}<span>Segnata come <b>sbagliata</b>: la risposta giusta è quella in verde. Fissa le parole chiave e vai avanti${["ordine","ordine-errori"].includes((T.meta||{}).src)?", la ritrovi in «Studia quelle che sbagli di più»":""}.</span></div>` : it.timeout?`<div class="alert" style="border-color:var(--nondata);color:var(--nondata)">${icon("timer_off")}<span>Tempo scaduto: il quesito resta senza risposta. Prosegui con il prossimo o termina la sessione.</span></div>`:"";
   $("#view").innerHTML = `${head(pageIcon,pageTitle)}
   <section class="paper sess">
     <div class="sess-chips">${chips}</div>
@@ -2536,7 +2600,7 @@ function advance(){
   if(T.kind==="sim"){ if(T.i<T.items.length-1){ T.i++; renderSession(); } return; }
   if(T.kind==="migliora" && it.pick===null && !it.locked) return;
   it.locked=true; if(it.spent==null) it.spent=Math.round((Date.now()-T.qStart)/1000);
-  if(T.i<T.items.length-1){ T.i++; T.qStart=Date.now(); renderSession(); window.scrollTo(0,0); saveLive(); } else finish();
+  if(T.i<T.items.length-1){ screenChanged(); T.i++; T.qStart=Date.now(); renderSession(); window.scrollTo(0,0); saveLive(); } else finish();
 }
 function askEnd(){
   const T=state.T, nDone=T.items.filter(x=>x.pick!==null).length;
@@ -2570,8 +2634,8 @@ function finish(silent){
   const entry=cleanSession(buildEntry(T, counted, Date.now()));
   T.sec = entry ? entry.sec : 0;
   if(counted.length && entry){ S.h.push(entry); derive(); }
-  lsSet(LIVE_KEY, null); lsWrite(); pushAll();
-  if(!silent){ state.sel=0; state.view="riepilogo"; render(); window.scrollTo(0,0); }
+  clearLive(T.id); lsWrite(); pushAll();
+  screenChanged(); if(!silent){ state.sel=0; state.view="riepilogo"; render(); window.scrollTo(0,0); }
 }
 function openSaved(h){
   const items=h.det.map(([n,p,o])=>({n, pick:p<0?null:p, order:o.split("").map(Number)}));
@@ -2586,7 +2650,7 @@ function studyReturnView(T){
 }
 function renderRiepilogo(){
   const T=state.T, items=T.counted||T.items, isSim=T.kind==="sim";
-  if(!items.length){ state.view = studyReturnView(T); return render(); }
+  if(!items.length){ state.view="ordine"; return render(); } // uscita senza aver risposto: si torna ai blocchi
   const ok=items.filter(x=>x.pick===0).length, err=items.filter(x=>x.pick!==null&&x.pick!==0).length, nd=items.filter(x=>x.pick===null).length;
   const pts=isSim?examPoints(items):null, pass=isSim&&pts>=80;
   const pageIcon=isSim?"quiz":T.kind==="migliora"?"trending_up":"school", pageTitle=isSim?"Mettiti alla prova":T.kind==="migliora"?"Migliora la tua preparazione":"Allenamento";
@@ -2600,7 +2664,7 @@ function renderRiepilogo(){
       <div class="stat-card stat-card--visualizzati"><span class="stat-card__icon">${icon("visibility")}</span><span class="stat-card__label">Visualizzati</span><span class="stat-card__value">${items.length}</span></div>
       <div class="stat-card stat-card--esatte"><span class="stat-card__icon">${icon("check_circle")}</span><span class="stat-card__label">Esatte</span><span class="stat-card__value">${ok}</span></div>
       <div class="stat-card stat-card--errate"><span class="stat-card__icon">${icon("cancel")}</span><span class="stat-card__label">Errate</span><span class="stat-card__value">${err}</span></div>
-      <div class="stat-card stat-card--perc"><span class="stat-card__icon">${icon("verified")}</span><span class="stat-card__label">Percentuale</span><span class="stat-card__value">${items.length?Math.round(ok/items.length*100):0}<span class="of">%</span></span><span class="stat-card__sub">${ok} su ${items.length} giuste${nd?` · ${nd} non date`:""}</span></div>
+      <div class="stat-card stat-card--perc"><span class="stat-card__icon">${icon("verified")}</span><span class="stat-card__label">Percentuale</span><span class="stat-card__value">${ok+err?Math.round(ok/(ok+err)*100):0}<span class="of">%</span></span><span class="stat-card__sub">${ok} su ${ok+err} giuste${nd?` · ${nd} non date`:""}</span></div>
     </div>
     ${T.timeUp?`<div class="alert">${icon("timer_off")}<span><b>Tempo scaduto.</b> Le domande a cui non hai risposto sono contate come non date, come all'esame.</span></div>`:""}
     ${T.sec!=null?`<div class="tempo-row">${icon("timer")}<span>Tempo totale <b>${mmss(T.sec)}</b></span><span class="sep">·</span><span>media <b>${items.length?Math.round(T.sec/items.length):0} s</b> a domanda</span><span class="sep">·</span><span>massimo per l'obiettivo <b>${mmss(goalFor(items.length))}</b></span>
@@ -2659,8 +2723,10 @@ function renderReportSim(){
 /* ================= sfoglia ================= */
 function renderSfoglia(){
   // stessa lista per «Leggi le domande» e «Domande salvate»: domanda, risposta giusta, spiegazione e i tuoi segni
-  const norm=x=>String(x).toLowerCase().replace(/[’‘`´]/g,"'");
-  const B=state.browse, PAGE=25, term=norm(B.q.trim()), sal=state.view==="salvate", saved=sal?tagged(ONLY,"s"):null;
+  // apostrofi, virgolette, spazi e maiuscole non contano; gli accenti solo se li scrivi
+  const flat=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,""), typed=state.browse.q.normalize("NFC"), acc=flat(typed)!==typed.normalize("NFD");
+  const norm=x=>(acc?String(x).normalize("NFC"):flat(String(x))).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”«»]/g,'"').replace(/\s+/g," ");
+  const B=state.browse, PAGE=25, term=norm(typed).trim(), sal=state.view==="salvate", saved=sal?tagged(ONLY,"s"):null;
   let ids=saved||B.ids||BY_MAT[B.mat]; if(term) ids=ids.filter(n=>{ const q=Q[n-1]; return norm(q[4]).includes(term)||norm(q[5]).includes(term); });
   if(B.err) ids=ids.filter(n=>{ const r=S.m[Q[n-1][0]][n]; return r && r[0]>r[1]; });
   if(B.seg) ids=annotated(ids);
@@ -2684,7 +2750,7 @@ function renderSfoglia(){
   const re=()=>{ const y=window.scrollY; renderSfoglia(); annMount(); window.scrollTo(0,y); };
   const bb=$("#b-back"); if(bb) bb.onclick=()=>go(B.back||"ordine");
   const bc=$("#b-clear"); if(bc) bc.onclick=()=>{ B.ids=null; B.label=""; B.page=0; re(); };
-  let tm; $("#b-q").oninput=e=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(!["sfoglia","salvate"].includes(state.view)) return; B.q=e.target.value; B.page=0; re(); const el=$("#b-q"); el.focus(); el.setSelectionRange(el.value.length,el.value.length); },250); };
+  let tm; $("#b-q").oninput=e=>{ const inp=e.target; B.q=inp.value; B.page=0; clearTimeout(tm); tm=setTimeout(()=>{ if(!inp.isConnected) return; const at=inp.selectionStart; re(); const el=$("#b-q"); el.focus(); el.setSelectionRange(at,at); },250); }; // cambiata pagina nel frattempo: niente
   $("#b-err").onchange=e=>{ B.err=e.target.checked; B.page=0; re(); };
   $("#b-seg").onchange=e=>{ B.seg=e.target.checked; B.page=0; re(); };
   document.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.seg; ann.open=ann.open===n?null:n; if(ann.open && !ann.tool) ann.tool="h"; re(); });
@@ -2699,6 +2765,7 @@ document.addEventListener("keydown",e=>{
   if(state.view!=="session"||!state.T||state.T.done||dialogOpen()) return;
   if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
   if(e.metaKey||e.ctrlKey||e.altKey) return; // Cmd+C, Ctrl+A… restano copia/seleziona
+  if(e.repeat){ if(e.key==="Enter") e.preventDefault(); return; } // tasto tenuto premuto: vale una volta sola, se no salta le domande
   const T=state.T, it=T.items[T.i], k=e.key.toUpperCase();
   let pos=L.indexOf(k); if(pos<0 && ["1","2","3","4"].includes(k)) pos=+k-1;
   if(pos>=0){ e.preventDefault(); choose(it.order[pos]); return; }
@@ -2711,7 +2778,7 @@ window.addEventListener("pagehide",()=>{ lsWrite(); saveLive(); });
 
 { const l=lsRead(); if(l) setLocal(l); } // progressi del dispositivo subito, prima della sincronizzazione
 applyZoom(+lsGet("palestra-ocf-zoom")||1);
-render();
+render(); backAfterUpdate();
 initStore();
 })();
 </script>

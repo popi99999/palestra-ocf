@@ -58,11 +58,18 @@ body.reading .browse-item .a{font-size:calc(16px * var(--zoom,1));line-height:1.
 @media (max-width:599.98px){.mat-tabs .mat-col{flex:0 0 176px}.mat-col .mat-tab{width:100%;min-width:0}}
 .ann-dito{text-transform:none!important;min-height:40px!important}
 .ann-dot{width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-/* blocchi con lo stesso nome: un gruppo per riga nuova */
-.ordblk--named .ob-group{margin-top:22px}
-.ordblk--named .ob-group .ob-topic{aspect-ratio:auto;min-height:104px;gap:5px;justify-content:center;padding:12px 10px 18px}
-.ordblk--named .ob-nome{font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:break-word;max-width:100%}
-.ordblk--named .ob-group .ob-topic-label{font-size:12.5px;font-weight:500;line-height:1.3;-webkit-line-clamp:3;opacity:.9}
+/* un riquadro per argomento, dentro i blocchi numerati */
+.ob-boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.ob-box{background:#fff;border:1px solid #9fe3d9;border-radius:14px;padding:14px calc(16px / var(--zoom,1)) 16px;min-width:0}
+.ob-box h3{margin:0 0 12px;font-size:18px;font-weight:700;line-height:1.3;color:#06403a;overflow-wrap:break-word}
+/* al massimo 6 per riga; col testo ingrandito di meno, ma mai più stretti di un dito né del numero */
+.ob-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(32px,42px / var(--zoom,1),(100% - 30.5px) / 6),1fr));gap:6px}
+@media (max-width:599.98px){.ordblk--named{padding-left:calc(12px / var(--zoom,1));padding-right:calc(12px / var(--zoom,1))}.ob-box h3{font-size:min(18px,33px / var(--zoom,1))}}
+@media (max-width:389.98px){.ob-box{padding-left:calc(9px / var(--zoom,1));padding-right:calc(9px / var(--zoom,1))}.ob-nums{gap:5px}.ob-box h3{font-size:min(18px,29px / var(--zoom,1))}}
+@media (max-width:359.98px){.ob-box h3{font-size:min(18px,25px / var(--zoom,1))}}
+.ordblk--named .ob-nums .ob-topic{aspect-ratio:auto;height:50px;min-height:0;padding:0;font-size:18px;font-weight:700;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.zoom-big .ordblk--named .ob-nums .ob-topic{height:40px}
+.ordblk--named .ob-nums .ob-topic.part{background-image:linear-gradient(to top,#8fe3d6 50%,transparent 50%)} /* iniziato, non finito */
 /* fine del test: riquadri compatti e lettere grandi, che seguono anche A+ */
 body.fine{--f:calc(1px * var(--zoom,1))}
 body.fine .riepilogo-title{font-size:calc(22 * var(--f))}
@@ -90,3 +97,62 @@ body.fine #view :is(summary,td,th,.hint){font-size:calc(17 * var(--f))}
 .ann-msg{box-sizing:border-box;flex-basis:100%;height:2.9em;line-height:1.4;overflow:hidden}
 .ann-dito{min-width:190px;justify-content:center}
 @media (max-width:599.98px){.ann-msg{height:4.3em}}
+/* ---------- schermi: niente testo coperto, tagliato o troppo piccolo ---------- */
+/* durante il test: striscia piena sotto contatore e A−/A+, così il testo che scorre non ci finisce dietro */
+body.focus::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(64px + env(safe-area-inset-top,0px));background:#FAFAFA;box-shadow:0 1px 0 var(--ocf-line);z-index:29}
+html{scroll-padding:calc(72px + env(safe-area-inset-top,0px)) 0 16px}
+@media (max-width:959.98px){html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+body.focus main{padding-top:calc(76px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.focus-ctl button{height:44px}
+@media (max-width:600px){
+  body.focus .focus-ctl b{display:none}
+  body.focus .focus-chain:has(.fc-pos){top:calc(14px + env(safe-area-inset-top,0px));white-space:nowrap}
+  body.focus:has(.focus-chain .fc-pos) main{padding-top:calc(76px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:374.98px){.focus-chain .fc-pos~.fc-blk{display:none}}
+/* «(corretta)» e «(tua risposta)» su una riga loro: accanto toglievano metà della larghezza alla risposta */
+@media (max-width:599.98px){.page .quesito-alt-row{display:grid;grid-template-columns:auto minmax(0,1fr)}.page .quesito-alt-row__tag{grid-column:2;margin:0}}
+.zoom-big .page .quesito-alt-row{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.zoom-big .page .quesito-alt-row__tag{grid-column:2;margin:0}
+/* barra dei segni: le colonne si stringono invece di uscire dal riquadro */
+@media (max-width:599.98px){.ann-grp{grid-template-columns:repeat(6,minmax(0,1fr))}.ann-grp+.ann-grp{grid-template-columns:repeat(10,minmax(0,1fr))}.ann-grp+.ann-grp.ann-ws{grid-template-columns:repeat(4,minmax(0,1fr))}.ann-grp .ann-t{width:100%;max-width:44px}.ann-c i{max-width:calc(100% - 3px);height:auto;aspect-ratio:1}}
+/* testo grande: blocchi e schede larghi quanto serve alle parole */
+.zoom-big .ordblk--named .ob-grid{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))}
+.zoom-big .ordblk--named .ob-topic-label,.zoom-big .worst__q{-webkit-line-clamp:none}
+.zoom-big .mat-tabs .mat-col{flex:0 0 auto}
+.zoom-big .barrow .lbl,.zoom-big .test-row__what :is(b,span){white-space:normal}
+@media (max-width:767.98px){.barrow .lbl,.test-row__what :is(b,span){white-space:normal}}
+@media (max-width:374.98px){.ordblk--named .ob-nome{font-size:14px}.ordblk--named .ob-group .ob-topic-label{-webkit-line-clamp:none}}
+.zoom-big .worst summary{grid-template-columns:32px minmax(0,1fr)}
+.zoom-big .worst__st{grid-column:2;justify-self:start}
+.pagehead h1{min-width:0;overflow-wrap:break-word}
+.dialog .body{overflow-wrap:anywhere}
+.ob-pick button{min-width:0;overflow-wrap:normal}
+@media (max-width:599.98px){.zoom-big .ob-pick{grid-template-columns:minmax(0,1fr)}.zoom-big .ob-pick button{min-height:72px}}
+/* riepilogo ingrandito: titoli ed etichette non oltre la larghezza dello schermo */
+body.fine .riepilogo-title{font-size:min(calc(22 * var(--f)),8.5vw)}
+body.fine .stat-card__label{overflow-wrap:break-word}
+.zoom-big body.fine .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:759.98px){body.fine .stat-card__label{font-size:min(calc(14 * var(--f)),4.8vw)}body.fine .stat-card__sub{font-size:min(calc(14 * var(--f)),5vw)}}
+body.fine .stat-card__value .of{font-size:.45em}
+@media (max-width:759.98px){body.fine .stat-card__value{font-size:min(calc(40 * var(--f)),15vw)}body.fine .badge-esito{font-size:min(calc(15 * var(--f)),6vw)}}
+body.fine .badge-esito{height:auto;min-height:24px;padding:2px .7em;border-radius:1em;line-height:1.3}
+body.fine .rq-head{overflow-wrap:anywhere;margin-bottom:8px}
+@media (max-width:759.98px){body.fine .rq-head,body.fine .tempo-row,body.fine .tempo-row *{font-size:min(calc(17 * var(--f)),7vw)}}
+/* lettere minime */
+.page .stat-card__label,.page .barrow__sub,.page .worst__st,.page .quesito-box__label,.page .mat-tab small{font-size:12px}
+/* contrasto */
+.page .btn-nonloso{color:#9A4708}
+.tempo-row .muted{color:var(--ocf-ink-soft)}
+.ob-pick button#ob-risp,.ordblk .ob-blk.ok,.ordblk .ob-blk.ko{background:#007D70}
+.ordblk--named .ob-topic.ok:hover,.ordblk--named .ob-topic.ko:hover{background:#00665B}
+/* col dito: almeno 44 punti di altezza */
+@media (pointer:coarse){
+  .btn,.page .btn,.page .ann-dito.ann-dito,.page .bi-acts .btn,.tagbtn,.spiega-btn,.backlink,.navlink,.nav button.navlink,#b-q,label.check,.worst summary{min-height:44px}
+  .page .ann-dito.ann-dito{min-height:44px!important}
+  .nav-zoom .btn{min-width:44px}
+}
+/* iPad mini: il nome della materia intero, la scheda si allarga quanto serve */
+.mat-tabs .mat-col{min-width:min-content}.mat-tab span{overflow:visible}
+/* riquadri per argomento: col testo grande i numeri restano larghi abbastanza per il dito */
+.zoom-big .ob-nums{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
