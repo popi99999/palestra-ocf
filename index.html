@@ -915,6 +915,7 @@ body.reading .browse-item .a{font-size:calc(16px * var(--zoom,1));line-height:1.
 .mat-tab span{white-space:normal;line-height:1.2}
 @media (max-width:599.98px){.mat-tab{min-width:176px}}
 .ann-dito{text-transform:none!important;min-height:40px!important}
+.ann-dot{width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 
 </style>
 
@@ -1178,7 +1179,7 @@ function recoverLive(){
   if(e){ S.h.push(e); derive(); lsWrite(); }
 }
 // --- aggiornamento automatico: una scheda o un'app rimasta aperta passa da sola alla versione nuova
-const APP_VERSION="20261228-135748";
+const APP_VERSION="20261228-140203";
 async function checkUpdate(){
   if(IN_CLAUDE || location.protocol!=="https:") return;
   try{
@@ -1464,6 +1465,10 @@ const ANN_TOOLS=[
 const ANN_KEY="palestra-ocf-penna";
 const ann={tool:null, col:ANN_COL[0], custom:"#6D4C41", undo:{}, drag:null, open:null, pen:false}; // pen: si sta usando la Pencil, quindi il dito scorre e non segna;
 try{ const c=JSON.parse(lsGet(ANN_KEY)||"{}"); if(/^#[0-9a-f]{6}$/i.test(c.col)) ann.col=c.col; if(/^#[0-9a-f]{6}$/i.test(c.custom)) ann.custom=c.custom; }catch(e){}
+// i colori aggiunti da te: una nota come le altre, quindi uguali su tutti i dispositivi
+const ANN_MINE="k:colori", ANN_MINE_MAX=20;
+function annMine(){ let a=[]; try{ a=JSON.parse(((S.n||{})[ANN_MINE]||[])[1]||"[]"); }catch(e){} return [...new Set((Array.isArray(a)?a:[]).filter(c=>typeof c==="string"&&/^#[0-9a-f]{6}$/.test(c)))].slice(0,ANN_MINE_MAX); }
+function annMineSet(a){ if(!S.n) S.n={}; const old=S.n[ANN_MINE]; S.n[ANN_MINE]=[Math.max(Date.now(),(old?old[0]:0)+1), JSON.stringify(a)]; lsWrite(); if(IN_CLAUDE) artifactSave(); else queueSync(1500); }
 const annField=(n,f)=>f===0?Q[n-1][4]:Q[n-1][4+f];
 const _annCache=new Map();
 function annOf(n){ // i dati arrivano anche dal server: si accetta solo ciò che ha la forma giusta
@@ -1525,12 +1530,13 @@ function annPaint(box, draft){
 function annRefresh(box){ const n=+box.dataset.ann; box.querySelectorAll("[data-f]").forEach(s=>{ const f=+s.dataset.f; s.innerHTML = f>0 && box.dataset.hide ? esc(annField(n,f)) : annText(n,f); }); annPaint(box); annTouch(box); }
 // --- barra degli strumenti
 function annBarHTML(n){
-  const any=!ANN_COL.includes(ann.col), t=ANN_TOOLS.find(x=>x[0]===ann.tool);
+  const mine=annMine(), isMine=mine.includes(ann.col), any=!ANN_COL.includes(ann.col) && !isMine, t=ANN_TOOLS.find(x=>x[0]===ann.tool);
   return `<div class="ann-grp" role="group" aria-label="Strumenti">${ANN_TOOLS.map(([k,l,i])=>`<button type="button" class="ann-t" data-at="${k}" aria-pressed="${ann.tool===k}" aria-label="${l}" title="${l}">${i}</button>`).join("")}
       <button type="button" class="ann-t" data-aundo ${(ann.undo[n]||[]).length?"":"disabled"} aria-label="Annulla l'ultimo segno" title="Annulla">${annI('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}</button>
       <button type="button" class="ann-t" data-aclear ${annOf(n).length?"":"disabled"} aria-label="Togli tutti i segni" title="Togli tutti i segni">${annI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button></div>
-    <div class="ann-grp" role="group" aria-label="Colore">${ANN_COL.map((c,i)=>`<button type="button" class="ann-c" data-ac="${c}" style="--c:${c}" aria-pressed="${ann.col===c}" aria-label="${ANN_COLN[i]}" title="${ANN_COLN[i]}"><i></i></button>`).join("")}
+    <div class="ann-grp" role="group" aria-label="Colore">${ANN_COL.map((c,i)=>`<button type="button" class="ann-c" data-ac="${c}" style="--c:${c}" aria-pressed="${ann.col===c}" aria-label="${ANN_COLN[i]}" title="${ANN_COLN[i]}"><i></i></button>`).join("")}${mine.map((c,i)=>`<button type="button" class="ann-c" data-ac="${c}" style="--c:${c}" aria-pressed="${ann.col===c}" aria-label="Mio colore ${i+1}" title="Mio colore ${i+1}"><i></i></button>`).join("")}
       <label class="ann-any" style="--c:${any?ann.col:ann.custom}" title="Qualsiasi colore"><i></i><input type="color" data-acustom value="${any?ann.col:ann.custom}" aria-label="Scegli un altro colore"></label></div>
+    ${any?`<button type="button" class="btn btn-filled btn-sm ann-dito" data-aadd ${mine.length>=ANN_MINE_MAX?"disabled":""}><i class="ann-dot" style="--c:${ann.col}"></i>${mine.length>=ANN_MINE_MAX?`Hai già ${ANN_MINE_MAX} colori: togline uno`:"Salva questo colore"}</button>`:isMine?`<button type="button" class="btn btn-outlined btn-sm ann-dito" data-adel><i class="ann-dot" style="--c:${ann.col}"></i>Togli dai miei colori</button>`:""}
     ${ann.pen?`<button type="button" class="btn btn-outlined btn-sm ann-dito" data-adito>Pencil attiva: il dito scorre. Tocca per segnare col dito</button>`:""}
     <span class="ann-msg" aria-live="polite">${t?`<b>${t[1]}.</b> ${t[3]} Ritocca lo strumento per spegnerlo.`:"Scegli uno strumento per segnare la domanda. I segni si salvano da soli."}</span>`;
 }
@@ -1540,6 +1546,8 @@ function annBar(bar,box){ // collega una barra al suo riquadro
   draw(); bar._draw=draw;
   bar.onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
     if(b.dataset.at) ann.tool=ann.tool===b.dataset.at?null:b.dataset.at;
+    else if(b.dataset.aadd!=null) annMineSet([...annMine(),ann.col]);
+    else if(b.dataset.adel!=null){ annMineSet(annMine().filter(c=>c!==ann.col)); ann.custom=ann.col; }
     else if(b.dataset.adito!=null) ann.pen=false;
     else if(b.dataset.ac){ ann.col=b.dataset.ac; keep(); }
     else if(b.dataset.aundo!=null){ const p=(ann.undo[n]||[]).pop(); if(p) annSet(n,p,true); annRefresh(box); }
