@@ -22,6 +22,8 @@ open preview.html
 
 M1/M2 usano `ordine_revisionato.py`; M3 segue i gruppi controllati di `ordine_m3.json`. M4 e M5 seguono i PDF approvati in `percorsi_approvati/m4.json` e `percorsi_approvati/m5.json`: rispettivamente 34 blocchi (33 da 15 e l’ultimo da 5) e 27 blocchi (26 da 15 e l’ultimo da 10), con il solo nome dell’argomento sulle schede verde acqua.
 
+I nomi dei blocchi (Contratto 1, 2, 3…) stanno in `gruppi_blocchi.json`: blocchi vicini sullo stesso argomento hanno lo stesso nome. L’ordine e le domande non cambiano.
+
 I percorsi approvati sono caricati da `ordini_approvati.py` prima dei generatori, senza riordino o bilanciamento. La loro impronta controlla che domande e risposte della banca non cambino. Le altre materie passano da `blocchi_bilanciati.py` con blocchi da 14-15. Storico e sincronizzazione continuano a usare gli ID originali delle domande. Criteri e verifiche in [docs/ordine-studio.md](docs/ordine-studio.md).
 
 ```

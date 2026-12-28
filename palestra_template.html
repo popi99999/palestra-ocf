@@ -894,7 +894,7 @@ const RAW = JSON.parse(document.getElementById('ocf-data').textContent);
 const CONT = RAW.c, SUB = RAW.s;
 // q: [materia, contenutoIdx, subIdx, livello(=punti), domanda, A(corretta), B, C, D, pratico(0/1)]
 const Q = RAW.q;
-const SP = RAW.sp || {}, GEM = RAW.gem || {}, ORD = RAW.ord || {};
+const SP = RAW.sp || {}, GEM = RAW.gem || {}, ORD = RAW.ord || {}, GRP = RAW.grp || {};
 const MAT = {
   1:{name:"Diritto del mercato finanziario e degli intermediari e disciplina dei consulenti finanziari", short:"Mercato finanziario", sim:24, test:100},
   2:{name:"Matematica finanziaria, mercati e strumenti, pianificazione, finanza comportamentale e investimenti ESG", short:"Matematica finanziaria", sim:19, test:100},
@@ -938,8 +938,8 @@ const IN_CLAUDE = !!(window.claude && window.claude.use);
 const CODE_RE = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){4}$/; // alfabeto dei codici: niente 0, 1, I, O
 const blankBase = () => ({1:{},2:{},3:{},4:{},5:{}});
 const blank = () => ({v:2, base:blankBase(), h:[]});
-// RIPARTENZA: dal 1/11/2026 si riparte da zero; i test precedenti restano in S.old (salvati e sincronizzati) ma non contano
-const RESET_AT = new Date("2026-11-01T00:00:00+01:00").getTime();
+// RIPARTENZA (chiesta di nuovo il 28/12/2026): si riparte da zero; i test precedenti restano in S.old (salvati e sincronizzati) ma non contano
+const RESET_AT = new Date("2026-12-28T15:07:00+01:00").getTime();
 let S = {v:2, base:blankBase(), h:[], m:blankBase(), old:{base:blankBase(), h:[]}};
 const store = {db:null, uid:null, code:null, online:false, lastSync:null, ver:0, err:null};
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -1166,6 +1166,7 @@ function resumeLive(L){
 async function recoverLiveSafe(){
   let L=null; try{ L=JSON.parse(lsGet(LIVE_KEY)||"null"); }catch(e){}
   if(!L) return;
+  if((+L.started||+L.t0||0)<RESET_AT){ lsSet(LIVE_KEY,null); return; } // un test iniziato prima della ripartenza non torna
   if(await liveElsewhere(L.id)) return; // è il test di un'altra finestra ancora aperta: lo salverà lei
   // su iPad Safari ricarica da solo le pagine rimaste in background: il test si riprende invece di chiuderlo
   if(L.kind!=="sim" && Array.isArray(L.items) && L.items.length && state.view!=="session" && !(state.T && !state.T.done)){
@@ -2271,6 +2272,9 @@ function dayBlocks(m){
   const out=[]; for(let i=0;i<a.length;i+=25) out.push(a.slice(i,i+25));
   out.nuove=a.filter(n=>T.get(n)===0).length; out.sbagliate=a.filter(n=>T.get(n)===1).length; return out;
 }
+function blockName(m,i,label){ // nome del gruppo + numero dentro il gruppo; «det» = argomento preciso del blocco
+  let p=0; for(const [g,n] of GRP[m]||[]){ if(i<p+n) return {g, k:i-p, nome:n>1?`${g} ${i-p+1}`:g, det:[...new Set(String(label||"").replace(/ · \d+$/,"").split(" / ").map(x=>x.replace(/^.*?: (?=[A-ZÀ-Ý])/,"")))].join(" · ")}; p+=n; }
+  return {g:"", k:0, nome:label||`Blocco ${i+1}`, det:""}; }
 function ordBlocks(m){
   // sezioni in ordine: 1 Uguali → 2 Stessa risposta → 3 Stesso argomento. Blocchi fissi, max 15.
   // Un blocco è «fatto» quando hai risposto a tutte le sue domande dentro «Studia in ordine»: si guarda domanda per domanda (ultima risposta),
@@ -2310,7 +2314,8 @@ function ordBlocksHtml(m){
   if(O.G.every(g=>g.name==="Argomenti" && g.label)){
     const insights=orderInsights(m);
     return `<div class="ordblk ordblk--named"><div class="ob-head"><span class="ob-ic" aria-hidden="true">${icon("format_list_numbered")}</span><span class="sb-txt"><b>Studia in ordine</b> <span style="font-size:14px">· ${insights.today} domande nei nuovi blocchi di oggi</span></span></div>
-      <p class="hint" style="margin:10px 0 0">Viola · completati per la prima volta oggi. Lilla · completati per la prima volta ieri.</p><div class="ob-grid">${O.all.map(b=>`<button type="button" class="ob-blk ob-topic ${b.st} ${b.ids.some(n=>insights.newToday.has(n))?"ob-newtoday":b.ids.some(n=>insights.yesterday.has(n))?"ob-yesterday":""} ${b.i===next?"next":""}" data-ordblk="${b.i}" title="${esc(b.label)}"><span class="ob-topic-label">${esc(b.label)}</span>${b.ids.some(n=>insights.newToday.has(n))?`<span class="ob-yesterday-label">Nuovo oggi</span>`:b.ids.some(n=>insights.yesterday.has(n))?`<span class="ob-yesterday-label">Nuovo ieri</span>`:""}</button>`).join("")}</div><div style="margin-top:18px"><button class="btn btn-filled" id="order-worst" ${insights.worst.length?"":"disabled"}>Studia quelle che sbagli di più</button>${insights.worst.length?"":`<p class="hint">Gli errori di questi blocchi si accumulano qui quando rispondi.</p>`}</div></div>`;
+      <p class="hint" style="margin:10px 0 0">Viola · completati per la prima volta oggi. Lilla · completati per la prima volta ieri.</p>${O.all.map(b=>{ const x=blockName(m,b.i,b.label), nt=b.ids.some(n=>insights.newToday.has(n)), ny=!nt && b.ids.some(n=>insights.yesterday.has(n));
+        return `${x.k===0?`${b.i?"</div>":""}<div class="ob-grid ob-group">`:""}<button type="button" class="ob-blk ob-topic ${b.st} ${nt?"ob-newtoday":ny?"ob-yesterday":""} ${b.i===next?"next":""}" data-ordblk="${b.i}" title="${esc(b.label)}"><span class="ob-nome">${esc(x.nome)}</span><span class="ob-topic-label">${esc(x.det)}</span>${nt||ny?`<span class="ob-yesterday-label">${nt?"Nuovo oggi":"Nuovo ieri"}</span>`:""}</button>`; }).join("")}</div><div style="margin-top:18px"><button class="btn btn-filled" id="order-worst" ${insights.worst.length?"":"disabled"}>Studia quelle che sbagli di più</button>${insights.worst.length?"":`<p class="hint">Gli errori di questi blocchi si accumulano qui quando rispondi.</p>`}</div></div>`;
   }
   const blk=b=>`<button class="ob-blk ${b.st} ${b.i===next?"next":""}" data-ordblk="${b.i}">${b.st==="ok"||b.st==="ko"?"✓ ":""}${b.i+1}<small>${b.st==="ok"||b.st==="ko"?`${b.ok}/${b.ids.length}`:b.st==="part"?`fatte ${b.f}/${b.ids.length}`:`${b.ids.length} dom.`}</small></button>`;
   return `<div class="ordblk"><div class="ob-head"><span class="ob-ic" aria-hidden="true">${icon("format_list_numbered")}</span><span class="sb-txt"><b>Studia in ordine</b><small>Prima le uguali, poi la stessa risposta, poi lo stesso argomento</small></span>
@@ -2354,15 +2359,15 @@ function dayBlocksHtml(m){
 function renderOrdine(){
   const m=state.matSel=ONLY, O=ordBlocks(m), nx=O && O.all.find(b=>b.st===""||b.st==="part");
   $("#view").innerHTML = `${head("format_list_numbered","Studia in ordine")}
-  ${nx?`<div class="go-next"><button class="btn btn-filled" data-ordblk="${nx.i}">${icon("play_arrow")} ${O.fatte?"Continua":"Inizia"}: ${esc(nx.label||`blocco ${nx.i+1}`)}</button></div>`:""}
+  ${nx?`<div class="go-next"><button class="btn btn-filled" data-ordblk="${nx.i}">${icon("play_arrow")} ${O.fatte?"Continua":"Inizia"}: ${esc(blockName(m,nx.i,nx.label).nome)}</button></div>`:""}
   ${ordBlocksHtml(m)}`;
   bindOrd(m);
 }
 function bindOrd(m){
   const ow=$("#order-worst"); if(ow) ow.onclick=()=>{const ids=orderInsights(m).worst.slice(0,15); if(ids.length) startSession({kind:"studio",title:`Studia quelle che sbagli di più · Materia ${m}`,ids,fb:"now",w:"all",src:"ordine-errori"});};
   document.querySelectorAll("[data-ordblk]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.ordblk, O=ordBlocks(m), x=O && O.all.find(y=>y.i===i); if(!x) return;
-    const title=x.label?`${x.label} · Materia ${m}`:`Studia in ordine · blocco ${i+1} · Materia ${m}`;
-    dialog({title:x.label||`Blocco ${i+1} · ${x.ids.length} domande`, body:`<div class="ob-pick"><button id="ob-leggi">Leggi</button><button id="ob-risp">Rispondi</button></div>`, actions:[]});
+    const nome=blockName(m,i,x.label), title=x.label?`${nome.nome} · Materia ${m}`:`Studia in ordine · blocco ${i+1} · Materia ${m}`;
+    dialog({title:x.label?esc(nome.nome):`Blocco ${i+1} · ${x.ids.length} domande`, body:`${x.label?`<p style="margin:0 0 14px">${esc(nome.det)} · ${x.ids.length} domande</p>`:""}<div class="ob-pick"><button id="ob-leggi">Leggi</button><button id="ob-risp">Rispondi</button></div>`, actions:[]});
     $("#ob-leggi").onclick=()=>{ closeDialog(); if(x.label) state.browse.err=false; readIds(x.ids, title); };
     $("#ob-risp").onclick=()=>{ closeDialog(); startSession({kind:"studio", title, ids:x.ids, fb:"now", w:"all", src:"ordine", meta:{blk:i+1, rnd:5}}); }; });
 }

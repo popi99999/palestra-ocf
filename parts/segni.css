@@ -55,6 +55,11 @@ body.reading .browse-item .a{font-size:calc(16px * var(--zoom,1));line-height:1.
   .ordblk--named .ob-topic-label{-webkit-line-clamp:5}
 }
 .mat-tab span{white-space:normal;line-height:1.2}
-@media (max-width:599.98px){.mat-tab{min-width:176px}}
+@media (max-width:599.98px){.mat-tabs .mat-col{flex:0 0 176px}.mat-col .mat-tab{width:100%;min-width:0}}
 .ann-dito{text-transform:none!important;min-height:40px!important}
 .ann-dot{width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+/* blocchi con lo stesso nome: un gruppo per riga nuova */
+.ordblk--named .ob-group{margin-top:22px}
+.ordblk--named .ob-group .ob-topic{aspect-ratio:auto;min-height:104px;gap:5px;justify-content:center;padding:12px 10px 18px}
+.ordblk--named .ob-nome{font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:break-word;max-width:100%}
+.ordblk--named .ob-group .ob-topic-label{font-size:12.5px;font-weight:500;line-height:1.3;-webkit-line-clamp:3;opacity:.9}

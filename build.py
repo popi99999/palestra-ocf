@@ -50,7 +50,10 @@ for m in (5,4,3,2,1):
         return ordine_revisionato.similarity(left['_q'], right['_q']) if left['sub'] == right['sub'] else 0.0
     ORD[str(m)] = rebalance(ORD[str(m)], contents=C, protected_pairs=protected, affinity=affinity)
 print('studia in ordine:',{m:{'blocchi':sum(len(entry[2]) for entry in d),'dimensioni':sorted(set(len(b) for entry in d for b in entry[2]))} for m,d in ORD.items()})
-data=json.dumps({'c':C,'s':S,'q':rows,'sp':SP,'gem':GEM,'ord':ORD},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+# nomi dei blocchi: blocchi vicini sullo stesso argomento hanno lo stesso nome (Contratto 1, 2, 3)
+GRP=json.load(open('gruppi_blocchi.json',encoding='utf-8'))
+for m,g in GRP.items(): assert sum(n for _,n in g)==sum(len(e[2]) for e in ORD[m]), f'gruppi_blocchi.json: M{m} non copre tutti i blocchi'
+data=json.dumps({'c':C,'s':S,'q':rows,'sp':SP,'gem':GEM,'ord':ORD,'grp':GRP},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 t=open('palestra_template.html').read()
 # versione: la pagina la confronta con version.txt e si ricarica da sola quando ne esce una nuova
 import time

@@ -1,0 +1,420 @@
+{
+ "5": [
+  [
+   "Contratto",
+   3
+  ],
+  [
+   "Obbligazioni e penale",
+   2
+  ],
+  [
+   "Annullamento, rescissione e recesso",
+   3
+  ],
+  [
+   "Contratti tipici",
+   4
+  ],
+  [
+   "Garanzie e credito",
+   2
+  ],
+  [
+   "Danni e famiglia",
+   1
+  ],
+  [
+   "Impresa e titoli di credito",
+   1
+  ],
+  [
+   "Società e soci",
+   2
+  ],
+  [
+   "Azioni",
+   2
+  ],
+  [
+   "Amministratori e assemblea",
+   3
+  ],
+  [
+   "Bilancio",
+   1
+  ],
+  [
+   "Capitale, fusioni e scissioni",
+   3
+  ]
+ ],
+ "4": [
+  [
+   "Contratto di assicurazione",
+   2
+  ],
+  [
+   "Rischio e premi",
+   2
+  ],
+  [
+   "Danni e indennizzo",
+   2
+  ],
+  [
+   "Assicurazione vita",
+   4
+  ],
+  [
+   "Rami e polizze",
+   2
+  ],
+  [
+   "Tasse sulle polizze",
+   1
+  ],
+  [
+   "Imprese di assicurazione",
+   2
+  ],
+  [
+   "Intermediari",
+   2
+  ],
+  [
+   "Pensione pubblica",
+   3
+  ],
+  [
+   "TFR",
+   3
+  ],
+  [
+   "Previdenza complementare",
+   5
+  ],
+  [
+   "Fondi pensione: gestione e uscite",
+   4
+  ],
+  [
+   "Fondi pensione: controlli",
+   2
+  ]
+ ],
+ "3": [
+  [
+   "Imposte e contribuenti",
+   2
+  ],
+  [
+   "Classificazione fiscale",
+   2
+  ],
+  [
+   "Tassazione GPM",
+   2
+  ],
+  [
+   "Fondi comuni",
+   5
+  ],
+  [
+   "Regime della gestione",
+   2
+  ],
+  [
+   "PIR",
+   1
+  ],
+  [
+   "Redditi di capitale",
+   9
+  ],
+  [
+   "Regimi di tassazione",
+   5
+  ],
+  [
+   "Redditi diversi",
+   4
+  ],
+  [
+   "Tassazione indiretta",
+   2
+  ]
+ ],
+ "2": [
+  [
+   "Macroeconomia",
+   2
+  ],
+  [
+   "Politica economica",
+   3
+  ],
+  [
+   "Tassi a termine",
+   2
+  ],
+  [
+   "Sostenibilità ESG",
+   3
+  ],
+  [
+   "Markowitz e CAPM",
+   2
+  ],
+  [
+   "Pianificazione finanziaria",
+   6
+  ],
+  [
+   "Finanza comportamentale",
+   2
+  ],
+  [
+   "Benchmark",
+   2
+  ],
+  [
+   "Misurare la performance",
+   6
+  ],
+  [
+   "Fondi: definizioni e tipi",
+   6
+  ],
+  [
+   "Fondi attivi e passivi",
+   2
+  ],
+  [
+   "Asset allocation",
+   2
+  ],
+  [
+   "Fondi ESG",
+   2
+  ],
+  [
+   "Futures",
+   3
+  ],
+  [
+   "Microcredito",
+   2
+  ],
+  [
+   "Matematica finanziaria",
+   3
+  ],
+  [
+   "Opzioni",
+   6
+  ],
+  [
+   "Swap e forward",
+   5
+  ],
+  [
+   "Derivati: definizione e tipi",
+   3
+  ],
+  [
+   "Mercato monetario",
+   3
+  ],
+  [
+   "Prestiti e servizi bancari",
+   5
+  ],
+  [
+   "Valutare le azioni",
+   7
+  ],
+  [
+   "Diritto di opzione e mercati efficienti",
+   2
+  ],
+  [
+   "Analisi di bilancio",
+   1
+  ],
+  [
+   "Assegni e cambiali",
+   1
+  ],
+  [
+   "Titoli di Stato",
+   6
+  ],
+  [
+   "Obbligazioni",
+   3
+  ],
+  [
+   "Rating e bond green",
+   5
+  ],
+  [
+   "Obbligazioni strutturate",
+   3
+  ],
+  [
+   "Covered warrant e certificates",
+   2
+  ],
+  [
+   "Rendimento e rischio obbligazioni",
+   7
+  ]
+ ],
+ "1": [
+  [
+   "Abusi di mercato",
+   4
+  ],
+  [
+   "Offerta pubblica di acquisto",
+   4
+  ],
+  [
+   "Offerta pubblica di vendita",
+   3
+  ],
+  [
+   "Consulenti: regole",
+   6
+  ],
+  [
+   "Albo dei consulenti",
+   4
+  ],
+  [
+   "Società quotate: informazione e patti",
+   5
+  ],
+  [
+   "Società quotate: minoranze e voto",
+   3
+  ],
+  [
+   "Società quotate: organi e revisione",
+   5
+  ],
+  [
+   "SGR: autorizzazione e soci",
+   5
+  ],
+  [
+   "Fondi: vendita ed estero",
+   5
+  ],
+  [
+   "SGR: crisi",
+   2
+  ],
+  [
+   "SICAV e SICAF",
+   3
+  ],
+  [
+   "SGR e SICAV: organizzazione",
+   3
+  ],
+  [
+   "Antiriciclaggio",
+   6
+  ],
+  [
+   "Borsa Italiana",
+   5
+  ],
+  [
+   "Sistemi multilaterali",
+   3
+  ],
+  [
+   "Gestione accentrata",
+   1
+  ],
+  [
+   "Mercati regolamentati",
+   4
+  ],
+  [
+   "Trasparenza dei mercati",
+   2
+  ],
+  [
+   "Investimenti sostenibili",
+   5
+  ],
+  [
+   "Organismo dei consulenti",
+   4
+  ],
+  [
+   "Offerta fuori sede e a distanza",
+   4
+  ],
+  [
+   "Sanzioni ai consulenti",
+   3
+  ],
+  [
+   "Requisiti dei consulenti",
+   3
+  ],
+  [
+   "Imprese di investimento",
+   7
+  ],
+  [
+   "Servizi: regole e contratti",
+   3
+  ],
+  [
+   "Tutela ed estero",
+   3
+  ],
+  [
+   "Imprese in crisi",
+   2
+  ],
+  [
+   "Informazioni ai clienti",
+   3
+  ],
+  [
+   "Adeguatezza",
+   3
+  ],
+  [
+   "Appropriatezza",
+   2
+  ],
+  [
+   "Esecuzione degli ordini",
+   3
+  ],
+  [
+   "Incentivi e rendiconti",
+   3
+  ],
+  [
+   "Trasparenza bancaria",
+   4
+  ],
+  [
+   "Vigilanza",
+   5
+  ],
+  [
+   "Conflitti e organizzazione",
+   4
+  ]
+ ]
+}

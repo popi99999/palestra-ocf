@@ -49,6 +49,7 @@ ctx.ORD=built.ord;
 ctx.BY_MAT=Object.fromEntries([1,2,3,4,5].map(m=>[m,built.q.flatMap((q,i)=>q[0]===m?[i+1]:[])]));
 ctx.icon=()=>'';
 ctx.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ctx.GRP=built.grp;vm.runInContext('function blockName(m,i,label){'+template.split('function blockName(m,i,label){')[1].split('\nfunction ordBlocks(m){')[0],ctx);
 const renderer=template.split('function ordBlocksHtml(m){')[1].split('\nfunction starBlocks(m){')[0];
 vm.runInContext('function ordBlocksHtml(m){'+renderer,ctx);
 ctx.Q=built.q;
