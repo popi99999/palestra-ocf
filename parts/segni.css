@@ -156,3 +156,12 @@ body.fine .rq-head{overflow-wrap:anywhere;margin-bottom:8px}
 .mat-tabs .mat-col{min-width:min-content}.mat-tab span{overflow:visible}
 /* riquadri per argomento: col testo grande i numeri restano larghi abbastanza per il dito */
 .zoom-big .ob-nums{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+/* scelta del blocco: Leggi, Ripassa, Esame */
+.ob-pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ob-pick button{font-weight:700;padding:14px 10px}
+.ob-pick button small{display:block;font-size:13px;font-weight:500;line-height:1.3;text-transform:none;letter-spacing:0}
+.ob-pick button#ob-esame{background:#1b5e20;border-color:#1b5e20;color:#fff}
+@media (max-width:599.98px){.ob-pick{grid-template-columns:1fr}.ob-pick button{min-height:76px}}
+/* in esame la scelta è blu: il verde sembrerebbe «giusta» */
+.esame .quesito-alt-row.quesito-alt-row--selected{background:#E3F2FD;border-color:#1565C0;box-shadow:inset 0 0 0 1px #1565C0}
+.esame .quesito-alt-row--selected .quesito-alt-row__letter{color:#1565C0}

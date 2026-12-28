@@ -2431,10 +2431,13 @@ function bindOrd(m){
   const ow=$("#order-worst"); if(ow) ow.onclick=()=>{const ids=orderInsights(m).worst.slice(0,15); if(ids.length) startSession({kind:"studio",title:`Studia quelle che sbagli di più · Materia ${m}`,ids,fb:"now",w:"all",src:"ordine-errori"});};
   document.querySelectorAll("[data-ordblk]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.ordblk, O=ordBlocks(m), x=O && O.all.find(y=>y.i===i); if(!x) return;
     const nome=blockName(m,i,x.label), title=x.label?`${nome.nome} · Materia ${m}`:`Studia in ordine · blocco ${i+1} · Materia ${m}`;
-    dialog({title:x.label?esc(nome.nome):`Blocco ${i+1} · ${x.ids.length} domande`, body:`${x.label?`<p style="margin:0 0 14px">${esc(nome.det)} · ${x.ids.length} domande</p>`:""}<div class="ob-pick"><button id="ob-leggi">Leggi</button><button id="ob-risp">Rispondi</button></div>`, actions:[]});
+    dialog({title:x.label?esc(nome.nome):`Blocco ${i+1} · ${x.ids.length} domande`, body:`${x.label?`<p style="margin:0 0 14px">${esc(nome.det)} · ${x.ids.length} domande</p>`:""}<div class="ob-pick"><button id="ob-leggi">Leggi<small>domanda e risposta giusta</small></button><button id="ob-risp">Ripassa<small>con i tuoi segni, correzione subito</small></button><button id="ob-esame">Esame<small>senza segni, correzione alla fine</small></button></div>`, actions:[]});
     $("#ob-leggi").onclick=()=>{ closeDialog(); if(x.label) state.browse.err=false; readIds(x.ids, title); };
-    $("#ob-risp").onclick=()=>{ closeDialog(); startSession({kind:"studio", title, ids:x.ids, fb:"now", w:"all", src:"ordine", meta:{blk:i+1, rnd:5}}); }; });
+    $("#ob-risp").onclick=()=>{ closeDialog(); startSession({kind:"studio", title, ids:x.ids, fb:"now", w:"all", src:"ordine", meta:{blk:i+1, rnd:5}}); };
+    $("#ob-esame").onclick=()=>{ closeDialog(); startSession({kind:"studio", title:`Esame · ${title}`, ids:x.ids, fb:"end", w:"all", src:"ordine", meta:{blk:i+1, rnd:5}}); }; });
 }
+// esame di un blocco: stesse domande nello stesso ordine, senza segni né correzioni fino al riepilogo
+const isExam=T=>!!T && T.kind==="studio" && T.fb==="end" && (T.meta||{}).src==="ordine";
 /* ================= CATEGORIE E SOTTOCATEGORIE (come su Atena) ================= */
 function renderCategorie(){
   if(state.catDone===undefined){ try{ state.catDone=localStorage.getItem("palestra-ocf-catdone")==="1"; }catch(_){ state.catDone=false; } }
@@ -2512,15 +2515,16 @@ function renderSession(){
   const T=state.T, it=T.items[T.i], q=Q[it.n-1], N=T.items.length;
   const nDone=T.items.filter(x=>x.pick!==null).length;
   const isSim=T.kind==="sim", isMig=T.kind==="migliora";
+  const exam=isExam(T), noAnn=isSim||exam;
   const reveal = it.pick!==null && (T.fb==="now" || it.pick===-2); // "non la so" mostra sempre la risposta giusta
   const hideA=!reveal; // i segni sulle risposte si vedono solo dopo aver risposto, se no direbbero qual è quella giusta
-  const pageIcon=isSim?"quiz":isMig?"trending_up":"school", pageTitle=isSim?"Mettiti alla prova":isMig?"Migliora la tua preparazione":"Allenamento";
+  const pageIcon=isSim?"quiz":isMig?"trending_up":"school", pageTitle=isSim?"Mettiti alla prova":isMig?"Migliora la tua preparazione":exam?"Esame":"Allenamento";
   const alts = it.order.map((orig,pos)=>{
     let cls="quesito-alt-row", tag="";
     if(reveal){ if(orig===0){cls+=" quesito-alt-row--corretta"; tag="(corretta)";} else if(it.pick===orig){cls+=" quesito-alt-row--data"; tag="(tua risposta)";} }
     else if(it.locked){ if(it.pick===orig) cls+=" quesito-alt-row--selected"; }
     else { cls+=" quesito-alt-row--interactive"; if(it.pick===orig) cls+=" quesito-alt-row--selected"; }
-    return `<button class="${cls}" data-o="${orig}" ${reveal||it.locked?"disabled":""}><span class="quesito-alt-row__letter">${L[pos]}</span><span class="quesito-alt-row__body"><span data-f="${orig+1}">${hideA&&ann.cover?esc(q[5+orig]):annText(it.n,orig+1)}</span></span>${tag?`<span class="quesito-alt-row__tag">${tag}</span>`:""}</button>`; }).join("");
+    return `<button class="${cls}" data-o="${orig}" ${reveal||it.locked?"disabled":""}><span class="quesito-alt-row__letter">${L[pos]}</span><span class="quesito-alt-row__body"><span data-f="${orig+1}">${exam||hideA&&ann.cover?esc(q[5+orig]):annText(it.n,orig+1)}</span></span>${tag?`<span class="quesito-alt-row__tag">${tag}</span>`:""}</button>`; }).join("");
   const last=T.i===N-1;
   let chips, bar, extra="";
   if(isSim){
@@ -2534,7 +2538,7 @@ function renderSession(){
     chips=`<span class="chip chip-outline-green">Quesito ${T.i+1} / ${N}</span><span class="chip chip-dark">Materia: ${esc(MAT[q[0]].name)}</span><span class="chip chip-grey right">${icon("speed")} Livello ${q[3]}</span><span class="chip timer-chip timer-big" title="${T.limit?"Tempo rimasto":T.perQ?"Tempo per questa domanda":"Tempo trascorso"}">${icon(T.limit||T.perQ?"hourglass_bottom":"timer")}<span class="timer-lbl">${T.limit?"Restano":T.perQ?"Domanda":"Tempo"}</span><span id="timer-v"></span></span>${T.chain?"":`<span class="chip goal-chip" id="goal-chip" title="Tempo massimo per stare nell'obiettivo (${mmss(goal60())} ogni 60 domande)">${icon("flag")}<span id="goal-v">max ${mmss(T.goal)}</span></span>`}`;
     const canNext = isMig ? (it.pick!==null||it.locked) : true;
     bar=`<button class="btn btn-outlined" id="clear" ${it.pick===null||reveal||it.locked?"disabled":""}>Annulla risposta</button>
-      <button class="btn btn-nonloso" id="nonloso" ${reveal||it.locked?"disabled":""}>${icon("help_outline")} Non la so</button>
+      ${exam?"":`<button class="btn btn-nonloso" id="nonloso" ${reveal||it.locked?"disabled":""}>${icon("help_outline")} Non la so</button>`}
       <span class="push"><button class="btn btn-outlined" id="end">Termina</button><button class="btn btn-filled" id="next" ${canNext?"":"disabled"}>${last?"Concludi sessione":"Prossimo quesito"}</button></span>`;
   }
   const posInMat=BY_MAT[q[0]].indexOf(it.n)+1;
@@ -2556,8 +2560,8 @@ function renderSession(){
   <section class="paper sess">
     <div class="sess-chips">${chips}</div>
     ${extra}
-    <div>${isSim?"":`<div class="ann-bar"></div>`}<div class="ann" data-ann="${it.n}" ${hideA?`data-wait="1" ${ann.cover?'data-hide="1"':""}`:""}>
-    <div class="quesito-box"><span class="quesito-box__label">Domanda</span><div class="quesito-box__testo">${annSpan(it.n,0)}</div></div>
+    <div>${noAnn?"":`<div class="ann-bar"></div>`}<div class="ann${exam?" esame":""}" ${exam?"":`data-ann="${it.n}"`} ${hideA?`data-wait="1" ${ann.cover?'data-hide="1"':""}`:""}>
+    <div class="quesito-box"><span class="quesito-box__label">Domanda</span><div class="quesito-box__testo">${exam?esc(q[4]):annSpan(it.n,0)}</div></div>
     <div class="quesito-alt-list">${alts}</div></div></div>
     ${!isSim && reveal ? spiegaHTML(it.n, it.order, it.exp) : ""}
     ${isSim?"":`<div class="tagrow"><button class="tagbtn ${tagOf(it.n)==="s"?"on":""}" data-tag="s" style="--tc:${TAGS.s.c}" aria-pressed="${tagOf(it.n)==="s"}">${tagOf(it.n)==="s"?"★ Salvata · tocca per togliere":"☆ Salva per riguardarla"}</button></div>`}
@@ -2581,7 +2585,7 @@ function renderSession(){
 }
 function dontKnow(){
   const T=state.T, it=T.items[T.i];
-  if(T.kind==="sim" || it.locked || (it.pick!==null && (T.fb==="now"||it.pick===-2))) return;
+  if(T.kind==="sim" || isExam(T) || it.locked || (it.pick!==null && (T.fb==="now"||it.pick===-2))) return;
   it.pick=-2; it.locked=true; if(T.chain){ chainBreak(T); if(T.i>=T.bonusEnd) chainAutoRestart(); } renderSession(); saveLive();
 }
 function choose(orig){
