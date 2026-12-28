@@ -1,6 +1,8 @@
 # Palestra OCF
 
-Allenamento personale per la prova valutativa OCF: 5.000 quesiti ufficiali (banca dati set–dic 2026), studio per materia, esercitazione adattiva, simulazioni d'esame con punteggio ufficiale (28 teorici + 12 pratici da 2 punti, 20 teorici da 1 punto).
+Allenamento personale per la prova valutativa OCF: 5.000 quesiti ufficiali (banca dati set–dic 2026), con quattro pagine: **Studia in ordine**, **Domande salvate**, **Leggi le domande**, **Statistiche**. Le vecchie pagine (simulazione, categorie, analisi errori…) sono ancora nel codice ma non nel menu.
+
+Ogni domanda si può evidenziare, sottolineare, cerchiare e disegnare: i segni sono ancorati al testo, si salvano in `S.n["d:<numero>"]` e si sincronizzano con i progressi (`parts/segni.js`, `parts/segni.css`, inseriti da `build.py`). Durante un test i segni sulle risposte compaiono solo dopo aver risposto.
 
 - `palestra_template.html` — pagina (HTML/CSS/JS), con il segnaposto `/*__DATA__*/` per i quesiti
 - `ocf_5000_quesiti.json` — banca dati estratta dal PDF ufficiale (risposta corretta sempre `A` nei dati, mescolata a video)

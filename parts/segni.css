@@ -1,0 +1,59 @@
+/* ---------- versione semplice: quattro voci e basta ---------- */
+.nav a[data-nav]{min-height:52px;font-size:16px}
+@media (max-width:959.98px){
+  .appbar .menu{display:none}
+  .drawer.nav,.drawer-open .drawer.nav{top:auto;bottom:0;left:0;right:0;width:auto;transform:none;display:flex;z-index:25;overflow:visible;padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--ocf-line);box-shadow:0 -6px 18px -12px rgba(0,0,0,.35)}
+  .drawer.nav a[data-nav]{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;font-size:12px;text-align:center}
+  .drawer.nav hr,.drawer.nav .nav-zoom,.drawer.nav .navlink{display:none}
+  main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+/* risposta giusta e sbagliata su fondo chiaro: così i segni colorati si vedono sempre */
+.page .quesito-alt-row--corretta{background:#E3F4E4;border-color:#2E7D32;box-shadow:inset 0 0 0 1px #2E7D32;color:var(--ocf-ink)}
+.page .quesito-alt-row--corretta .quesito-alt-row__letter,.page .quesito-alt-row--corretta .quesito-alt-row__tag{color:#1B5E20}
+.page .quesito-alt-row--data{background:#FFEBEE;border-color:#D32F2F;box-shadow:inset 0 0 0 1px #D32F2F;color:var(--ocf-ink)}
+.page .quesito-alt-row--data .quesito-alt-row__letter,.page .quesito-alt-row--data .quesito-alt-row__tag{color:#B71C1C}
+.page .browse-item .a{background:#E3F4E4;border:1px solid #2E7D32;color:var(--ocf-ink)}
+.page .browse-item .a .mi{color:#2E7D32;flex-shrink:0}
+/* ---------- segni sulle domande ---------- */
+.ann{position:relative}
+.ann-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+.ann-layer{position:absolute;z-index:4;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ann-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff;border:1px solid var(--ocf-line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.ann-grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ann-t{width:44px;height:44px;border:1.5px solid transparent;border-radius:10px;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ocf-ink);padding:0}
+.ann-t svg{width:24px;height:24px;display:block}
+.ann-t:disabled{opacity:.35;cursor:default}
+.ann-t[aria-pressed="true"]{border-color:var(--ocf-brand-green);background:var(--ocf-brand-green-soft)}
+.ann-c{width:36px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.ann-c i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.ann-c[aria-pressed="true"] i{outline:3px solid var(--ocf-ink);outline-offset:2px}
+.ann-any{position:relative;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.ann-any i{width:28px;height:28px;border-radius:50%;background:conic-gradient(red,#ff0,#0c0,#0cf,#00f,#f0f,red);display:grid;place-items:center}
+.ann-any i::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.ann-any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ann-any:focus-within{outline:3px solid var(--ocf-brand-green);border-radius:10px}
+.ann-msg{flex-basis:100%;font-size:13px;color:var(--ocf-ink-soft)}
+.ann-msg.warn{color:var(--ocf-red);font-weight:600}
+.bi-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.bi-acts .btn{min-height:40px;text-transform:none}
+.bi-acts .on{background:#1565c0;color:#fff;border-color:#1565c0}
+.go-next{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:4px}
+.go-next .btn{text-transform:none;font-size:16px;min-height:48px}
+/* leggendo, A+ ingrandisce le lettere e non la pagina (come durante il test) */
+body.reading .page{zoom:1!important}
+body.reading .browse-item .q{font-size:calc(17px * var(--zoom,1));line-height:1.6}
+body.reading .browse-item .a{font-size:calc(16px * var(--zoom,1));line-height:1.55}
+@media (max-width:599.98px){.ann-t{width:40px}.ann-c{width:32px}.ann-bar{gap:4px 8px;padding:6px}}
+/* telefono: strumenti su due righe, colori su una; argomenti leggibili per intero */
+@media (max-width:599.98px){
+  .ann-grp{display:grid;grid-template-columns:repeat(6,1fr);width:100%;justify-items:center}
+  .ann-grp+.ann-grp{grid-template-columns:repeat(10,1fr);gap:0}
+  .ann-c,.ann-any{width:100%;max-width:40px}
+  .ordblk{padding:14px 12px}
+  .ordblk--named .ob-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ordblk--named .ob-topic{aspect-ratio:auto;min-height:76px;padding:10px 8px;font-size:14px;line-height:1.3}
+  .ordblk--named .ob-topic-label{-webkit-line-clamp:5}
+}
+.mat-tab span{white-space:normal;line-height:1.2}
+@media (max-width:599.98px){.mat-tab{min-width:176px}}
+.ann-dito{text-transform:none!important;min-height:40px!important}
