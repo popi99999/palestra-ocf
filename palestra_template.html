@@ -939,7 +939,7 @@ const CODE_RE = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){4}$/; // alfabeto dei co
 const blankBase = () => ({1:{},2:{},3:{},4:{},5:{}});
 const blank = () => ({v:2, base:blankBase(), h:[]});
 // RIPARTENZA (chiesta di nuovo il 28/12/2026): si riparte da zero; i test precedenti restano in S.old (salvati e sincronizzati) ma non contano
-const RESET_AT = new Date("2026-12-28T15:07:00+01:00").getTime();
+const RESET_AT = new Date("2026-12-28T15:08:00+01:00").getTime();
 let S = {v:2, base:blankBase(), h:[], m:blankBase(), old:{base:blankBase(), h:[]}};
 const store = {db:null, uid:null, code:null, online:false, lastSync:null, ver:0, err:null};
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -1002,7 +1002,7 @@ function cleanNotes(x){
   // e i segni disegnati sulle domande: chiave "d:<numero>" (vedi parts/segni.js)
   const o={}; if(!x || typeof x!=="object" || Array.isArray(x)) return o;
   for(const k of Object.keys(x).slice(0,20000)){ const v=x[k]; if(!Array.isArray(v) || typeof k!=="string" || k.length>300) continue;
-    const t=int(v[0],0,9e15); if(!t || t>Date.now()+864e5) continue; o[k]=[t, String(v[1]==null?"":v[1]).slice(0,4000)]; }
+    const t=int(v[0],0,9e15); if(!t || t>Date.now()+864e5) continue; o[k]=[t, String(v[1]==null?"":v[1]).slice(0, k.startsWith("d:")?60000:4000)]; }
   return o;
 }
 // --- unione deterministica: stesso risultato qualunque sia l'ordine dei dispositivi
@@ -1017,7 +1017,7 @@ function merge(a,b){
   const map=new Map(); for(const h of [...a.h, ...b.h]){ const key=skey(h), p=map.get(key); map.set(key, p?richer(p,h):h); }
   const h=[...map.values()].sort((x,y)=>(x.t-y.t) || (skey(x)<skey(y)?-1:1));
   const out={v:2, base, h}, A=a.n||{}, B=b.n||{}, n={};
-  for(const k of new Set([...Object.keys(A),...Object.keys(B)])){ const x=A[k], y=B[k]; n[k] = !x?y : !y?x : x[0]!==y[0] ? (x[0]>y[0]?x:y) : (canon(x)>=canon(y)?x:y); }
+  for(const k of new Set([...Object.keys(A),...Object.keys(B)])){ const x=A[k], y=B[k]; n[k] = !x?y : !y?x : x[0]!==y[0] ? (x[0]>y[0]?x:y) : x[1].length!==y[1].length ? (x[1].length>y[1].length?x:y) : (canon(x)>=canon(y)?x:y); }
   if(Object.keys(n).length) out.n=n;
   return out;
 }
@@ -1329,7 +1329,7 @@ function closeDrawerMobile(){ document.body.classList.remove("drawer-open"); $("
 function render(){
   clearInterval(timerId);
   const v=state.view;
-  document.body.classList.toggle("reading", v==="sfoglia"||v==="salvate");
+  document.body.classList.toggle("fine", v==="riepilogo"); document.body.classList.toggle("reading", ["sfoglia","salvate","riepilogo"].includes(v)); // dove si disegna la pagina non è mai «zoomata»: Safari misurerebbe i tocchi in un altro modo
   if(v==="ordine") renderOrdine();
   else if(v==="home") renderHome();
   else if(v==="studia") renderStudia();
@@ -2456,7 +2456,7 @@ function renderSession(){
     if(reveal){ if(orig===0){cls+=" quesito-alt-row--corretta"; tag="(corretta)";} else if(it.pick===orig){cls+=" quesito-alt-row--data"; tag="(tua risposta)";} }
     else if(it.locked){ if(it.pick===orig) cls+=" quesito-alt-row--selected"; }
     else { cls+=" quesito-alt-row--interactive"; if(it.pick===orig) cls+=" quesito-alt-row--selected"; }
-    return `<button class="${cls}" data-o="${orig}" ${reveal||it.locked?"disabled":""}><span class="quesito-alt-row__letter">${L[pos]}</span><span class="quesito-alt-row__body"><span data-f="${orig+1}">${hideA?esc(q[5+orig]):annText(it.n,orig+1)}</span></span>${tag?`<span class="quesito-alt-row__tag">${tag}</span>`:""}</button>`; }).join("");
+    return `<button class="${cls}" data-o="${orig}" ${reveal||it.locked?"disabled":""}><span class="quesito-alt-row__letter">${L[pos]}</span><span class="quesito-alt-row__body"><span data-f="${orig+1}">${hideA&&ann.cover?esc(q[5+orig]):annText(it.n,orig+1)}</span></span>${tag?`<span class="quesito-alt-row__tag">${tag}</span>`:""}</button>`; }).join("");
   const last=T.i===N-1;
   let chips, bar, extra="";
   if(isSim){
@@ -2492,7 +2492,7 @@ function renderSession(){
   <section class="paper sess">
     <div class="sess-chips">${chips}</div>
     ${extra}
-    <div>${isSim?"":`<div class="ann-bar"></div>`}<div class="ann" data-ann="${it.n}" ${hideA?'data-hide="1"':""}>
+    <div>${isSim?"":`<div class="ann-bar"></div>`}<div class="ann" data-ann="${it.n}" ${hideA?`data-wait="1" ${ann.cover?'data-hide="1"':""}`:""}>
     <div class="quesito-box"><span class="quesito-box__label">Domanda</span><div class="quesito-box__testo">${annSpan(it.n,0)}</div></div>
     <div class="quesito-alt-list">${alts}</div></div></div>
     ${!isSim && reveal ? spiegaHTML(it.n, it.order, it.exp) : ""}
