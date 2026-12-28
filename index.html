@@ -1023,6 +1023,25 @@ body.fine .rq-head{overflow-wrap:anywhere;margin-bottom:8px}
 /* in esame la scelta è blu: il verde sembrerebbe «giusta» */
 .esame .quesito-alt-row.quesito-alt-row--selected{background:#E3F2FD;border-color:#1565C0;box-shadow:inset 0 0 0 1px #1565C0}
 .esame .quesito-alt-row--selected .quesito-alt-row__letter{color:#1565C0}
+/* prova d'esame, sotto i blocchi */
+.exam{margin-top:22px}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:18px}
+.ex-blk{min-width:0;height:64px;border-radius:12px;border:1px solid #1b5e20;background:#fff;color:#1b5e20;font:700 20px/1.15 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.ex-blk small{font-size:13px;font-weight:600;white-space:nowrap}
+.ex-blk.ok{background:#1b5e20;color:#fff}
+.ex-blk.ko{background:#ffe0b2;border-color:#b45309;color:#7a3500}
+.ex-blk.part{border-style:dashed}
+.exam .hint{margin:12px 0 0}
+.ex-stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.ex-stat span{background:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.3;color:#06403a;min-width:0}
+.ex-stat b{display:block;font-size:26px;line-height:1.2}
+.ex-tit{margin:18px 0 8px;font-size:15px;font-weight:700;color:#06403a}
+.ex-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;background:#fff;border-radius:12px;padding:14px}
+.ex-bars span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;color:#06403a}
+.ex-bars b{font-size:13px}.ex-bars small{font-size:12px}
+.ex-bars i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:#e08a1e}.ex-bars i.ok{background:#1b5e20}
+.ob-pick--uno{grid-template-columns:1fr!important}.ob-pick--uno button{min-height:64px!important;background:#1b5e20;border-color:#1b5e20;color:#fff}
+@media (max-width:599.98px){.ex-stat{grid-template-columns:1fr 1fr}.ex-bars{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:16px}}
 
 </style>
 
@@ -1132,7 +1151,7 @@ function cleanSession(h){
   for(const f of ["selC","selS"]) if(h[f]===null) o[f]=null; else if(Array.isArray(h[f])) o[f]=intArr(h[f]);
   if(["all","new","err","worst","redo"].includes(h.w)) o.w=h.w;
   if(["free","q60","q85","tot"].includes(h.tm)) o.tm=h.tm;
-  if(["bar","cat","group","home-new","home-err","redo","worst","pdf","catena","blk","day","tag","giorno","stelle","ordine","ordine-errori"].includes(h.src)) o.src=h.src;
+  if(["bar","cat","group","home-new","home-err","redo","worst","pdf","catena","blk","day","tag","giorno","stelle","ordine","ordine-errori","esame"].includes(h.src)) o.src=h.src;
   if(["rand","err","less","orig"].includes(h.ord)) o.ord=h.ord;
   if(h.fb===0 || h.fb===1) o.fb=h.fb;
   { const b=int(h.blk,1,1000); if(h.blk!=null && b) o.blk=b; if(h.bok===1) o.bok=1; const r=int(h.rnd,1,100000); if(h.rnd!=null && r) o.rnd=r; }
@@ -1316,7 +1335,7 @@ function recoverLive(){
   if(e){ S.h.push(e); derive(); lsWrite(); }
 }
 // --- aggiornamento automatico: una scheda o un'app rimasta aperta passa da sola alla versione nuova
-const APP_VERSION="20261228-151421";
+const APP_VERSION="20261228-155258";
 // quando esce una versione nuova la pagina si aggiorna da sola: prima si scarica e si controlla che sia davvero quella nuova,
 // poi si ricarica appena non si sta facendo niente, tornando nello stesso punto
 const UPD_KEY="palestra-ocf-upd", BACK_KEY="palestra-ocf-back";
@@ -1414,6 +1433,7 @@ async function initStore(){
     window.addEventListener("online", ()=>queueSync(0));
     setInterval(()=>{ if(document.visibilityState==="visible" && state.view!=="session") queueSync(0); }, 60000);
     setInterval(()=>{ if(document.visibilityState==="visible") checkUpdate(); }, 20000);
+    let dayNow=dayKey(Date.now()); setInterval(()=>{ const d=dayKey(Date.now()); if(d!==dayNow){ dayNow=d; if(state.view==="ordine") safeRender(); } }, 15000); // a mezzanotte le prove d'esame cambiano anche a pagina aperta
     checkUpdate();
     if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
     return;
@@ -2453,16 +2473,18 @@ function renderStats(){
 }
 
 /* ================= TEST FATTI ================= */
-const SRC_L={giorno:"Blocchi del giorno", stelle:"Blocchi delle salvate", ordine:"Studia in ordine", "ordine-errori":"Studia quelle che sbagli di più", bar:"Barra allenamento", cat:"Allenati su una categoria", group:"Allenati su una parte", "home-new":"Home: mai fatte", "home-err":"Home: sbagliate", redo:"Rifai le sbagliate", worst:"Sbagliate più spesso", pdf:"Allenamento sul PDF", catena:"Catena", blk:"Blocco", day:"Ripasso del giorno", tag:"Domande salvate"};
+const SRC_L={giorno:"Blocchi del giorno", stelle:"Blocchi delle salvate", ordine:"Studia in ordine", "ordine-errori":"Studia quelle che sbagli di più", esame:"Prova d'esame", bar:"Barra allenamento", cat:"Allenati su una categoria", group:"Allenati su una parte", "home-new":"Home: mai fatte", "home-err":"Home: sbagliate", redo:"Rifai le sbagliate", worst:"Sbagliate più spesso", pdf:"Allenamento sul PDF", catena:"Catena", blk:"Blocco", day:"Ripasso del giorno", tag:"Domande salvate"};
 const WHICH_TXT={all:"tutte", new:"mai fatte", err:"sbagliate", worst:"sbagliate più spesso", redo:"da rivedere"};
 const TIME_TXT={free:"cronometro libero", q60:"60 s a domanda", q85:"85 s a domanda", tot:"tempo totale d'esame"};
 function sessList(){ return S.h.filter(h=>h.k!=="sim" && h.n>0 && (h.ms||[5]).includes(ONLY)).slice().sort((a,b)=>b.t-a.t); }
+// in una prova d'esame anche le domande lasciate in bianco contano nel totale
+const examH=h=>h.src==="esame" || (h.src==="ordine" && h.fb===0);
 function sessCounts(h){
   const q=h.q||[]; const c=v=>q.filter(x=>x[1]===v).length;
-  return q.length ? {ok:c(1), err:c(-1), nls:c(-2), nd:c(0), answered:q.length-c(0)} : {ok:h.ok, err:null, nls:null, nd:null, answered:h.n};
+  return q.length ? {ok:c(1), err:c(-1), nls:c(-2), nd:c(0), answered:q.length-(examH(h)?0:c(0))} : {ok:h.ok, err:null, nls:null, nd:null, answered:h.n};
 }
 function selText(h){
-  if(h.selC===null && !["ordine","ordine-errori","tag","stelle"].includes(h.src)) return "Tutte le categorie"; // un blocco o le salvate non sono tutta la materia
+  if(h.selC===null && !["ordine","ordine-errori","tag","stelle","esame"].includes(h.src)) return "Tutte le categorie"; // un blocco o le salvate non sono tutta la materia
   if(Array.isArray(h.selC) && h.selC.length) return h.selC.map(i=>CONT[i]).filter(Boolean).join(" · ");
   if(Array.isArray(h.cats) && h.cats.length) return h.cats.map(i=>CONT[i]).filter(Boolean).join(" · ");
   return "";
@@ -2635,7 +2657,7 @@ async function exportReport1(btn){
 const RX_EXCELJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
 const RX_WHICH = {all:"Tutte", new:"Mai fatte", err:"Sbagliate", worst:"Sbagliate più spesso", redo:"Rifai sbagliate"};
 const RX_TIME = {free:"Cronometro libero", q60:"60 s a domanda", q85:"85 s a domanda", tot:"Totale come all'esame"};
-const RX_SRC = {giorno:"Blocchi del giorno", stelle:"Blocchi delle salvate", ordine:"Studia in ordine", "ordine-errori":"Studia quelle che sbagli di più", bar:"Barra allenamento", cat:"Allenati su una categoria", group:"Allenati su una parte", "home-new":"Home: mai fatte", "home-err":"Home: sbagliate", redo:"Rifai sbagliate", worst:"Sbagliate più spesso", pdf:"Allenamento sul PDF", catena:"Catena", blk:"Blocco", day:"Ripasso del giorno", tag:"Domande salvate"};
+const RX_SRC = {giorno:"Blocchi del giorno", stelle:"Blocchi delle salvate", ordine:"Studia in ordine", "ordine-errori":"Studia quelle che sbagli di più", esame:"Prova d'esame", bar:"Barra allenamento", cat:"Allenati su una categoria", group:"Allenati su una parte", "home-new":"Home: mai fatte", "home-err":"Home: sbagliate", redo:"Rifai sbagliate", worst:"Sbagliate più spesso", pdf:"Allenamento sul PDF", catena:"Catena", blk:"Blocco", day:"Ripasso del giorno", tag:"Domande salvate"};
 const RX_ESITO = {"1":"Giusta", "-1":"Errata", "-2":"Non la sapevo", "0":"Non data"};
 const RX_HEX = {green:"#2E7D32", red:"#C62828", blue:"#1976D2", grey:"#9E9E9E", orange:"#EF6C00", text:"#212121", muted:"#616161", grid:"#ECECEC", axis:"#BDBDBD"};
 const RX_ARGB = {green:"FF2E7D32", greenDark:"FF1B5E20", greenLine:"FFA5D6A7", red:"FFC62828", blue:"FF1976D2", orange:"FFE65100", grey:"FF757575",
@@ -2724,7 +2746,7 @@ function rxArt(prep, t){ const d=new Date(t).getDate(); return d===1 || d===8 ||
 function rxCatNames(cis, catNo){ return [...new Set(cis||[])].filter(ci=>CONT[ci]!=null).sort((a,b)=>(catNo.get(a)||999)-(catNo.get(b)||999)).map(ci=>CONT[ci]).join("; "); }
 function rxSelText(h, G){
   // sezioni scelte prima di iniziare: null = tutte; assente = dato non salvato
-  if(h.selC===null) return ["ordine","ordine-errori","tag","stelle"].includes(h.src) ? selText(h) : "Tutte"; // un blocco o le salvate non sono tutta la materia
+  if(h.selC===null) return ["ordine","ordine-errori","tag","stelle","esame"].includes(h.src) ? selText(h) : "Tutte"; // un blocco o le salvate non sono tutta la materia
   if(!Array.isArray(h.selC) || !h.selC.length) return "";
   const selS=Array.isArray(h.selS) ? new Set(h.selS) : null, parts=[], done=new Set();
   for(const g of G){
@@ -3578,7 +3600,7 @@ function orderInsights(m){
     if(times.length===ids.length && dayKey(Math.max(...times))===prevDayKey(today)) ids.forEach(n=>yesterday.add(n));
     if(times.length===ids.length && dayKey(Math.max(...times))===today) ids.forEach(n=>newToday.add(n));
   });
-  S.h.filter(h=>["ordine","ordine-errori"].includes(h.src)).forEach(h=>{
+  S.h.filter(h=>["ordine","ordine-errori","esame"].includes(h.src)).forEach(h=>{
     (h.q||[]).forEach(x=>{ if(!allowed.has(x[0]) || !x[1]) return;
       if(dayKey(h.start||h.t)===today && first.has(x[0]) && dayKey(first.get(x[0]))===today) seenToday.add(x[0]);
       if(x[1]===-1 || x[1]===-2) errors.set(x[0],(errors.get(x[0])||0)+1);
@@ -3638,8 +3660,34 @@ function renderOrdine(){
   const m=state.matSel=ONLY, O=ordBlocks(m), nx=O && O.all.find(b=>b.st===""||b.st==="part");
   $("#view").innerHTML = `${head("format_list_numbered","Studia in ordine")}
   ${nx?`<div class="go-next"><button class="btn btn-filled" data-ordblk="${nx.i}">${icon("play_arrow")} ${O.fatte?"Continua":"Inizia"}: ${esc(blockName(m,nx.i,nx.label).nome)}</button></div>`:""}
-  ${ordBlocksHtml(m)}`;
-  bindOrd(m);
+  ${ordBlocksHtml(m)}
+  ${examHtml(m)}`;
+  bindOrd(m); bindExam(m);
+}
+/* ================= prova d'esame ================= */
+// ogni giorno, da mezzanotte a mezzanotte, la materia si divide in prove da 25 domande: nello stesso giorno nessuna domanda si ripete.
+// Nelle materie grandi si va avanti nel mazzo: prima di rivedere una domanda passano tutte le altre. Il seme è il giorno, quindi le prove sono uguali su ogni dispositivo.
+const EX_N=25, EX_MAX=25;
+function examSets(m, day=dayKey(Date.now())){
+  const N=BY_MAT[m].length, k=Math.min(EX_MAX, Math.floor(N/EX_N)), size=k*EX_N, per=Math.max(1,Math.floor(N/size)), d=Math.round(Date.parse(day+"T00:00:00Z")/864e5), cyc=Math.floor(d/per), at=(d%per)*size;
+  const deck=seededShuffle(BY_MAT[m].slice(), Math.imul(cyc+1,2654435761)^(m*7919)), a=seededShuffle(deck.slice(at,at+size), Math.imul(d+1,1597334677)^m);
+  return Array.from({length:k},(_,i)=>a.slice(i*EX_N,(i+1)*EX_N));
+}
+const examsOf=m=>S.h.filter(h=>h.src==="esame" && h.blk && (h.ms||[]).includes(m)).sort((a,b)=>a.t-b.t);
+const examPct=h=>Math.round(h.ok/h.n*100);
+function examToday(m){ const today=dayKey(Date.now()), out=new Map(); examsOf(m).forEach(h=>{ if(dayKey(h.start||h.t)!==today) return; const p=out.get(h.blk); if(!p || h.n===EX_N || p.n!==EX_N) out.set(h.blk,h); }); return out; } // l'ultima completa di ogni prova
+function examHtml(m){
+  const E=examSets(m), done=examToday(m), full=[...done.values()].filter(h=>h.n===EX_N), all=examsOf(m).filter(h=>h.n===EX_N), avg=a=>a.length?Math.round(a.reduce((s,h)=>s+h.ok/h.n,0)/a.length*100)+"%":"–", last=all.slice(-12);
+  return `<section class="ordblk exam"><div class="ob-head"><span class="ob-ic" aria-hidden="true">${icon("school")}</span><span class="sb-txt"><b>Prova d'esame</b><small>${EX_N} domande miste, senza segni. A mezzanotte cambiano tutte.</small></span></div>
+    <div class="ex-grid">${E.map((_,i)=>{ const h=done.get(i+1), f=h&&h.n===EX_N; return `<button type="button" class="ex-blk ${!h?"":!f?"part":h.ok/h.n>=.8?"ok":"ko"}" data-exam="${i}" aria-label="Prova ${i+1}${!h?"":f?`, fatta: ${h.ok} giuste su ${h.n}`:", lasciata a metà"}">${i+1}${h?`<small>${f?`${h.ok}/${h.n}`:"a metà"}</small>`:""}</button>`; }).join("")}</div>
+    <p class="hint">Verde · almeno 80%. Arancione · meno di 80%.</p>
+    <div class="ex-stat"><span><b>${full.length}/${E.length}</b>fatte oggi</span><span><b>${avg(full)}</b>media di oggi</span><span><b>${all.length}</b>${pl(all.length,"prova in tutto","prove in tutto")}</span><span><b>${avg(all)}</b>media generale</span></div>
+    ${last.length>1?`<p class="ex-tit">Le tue ultime ${last.length} prove</p><div class="ex-bars" role="img" aria-label="${last.map(h=>examPct(h)+"%").join(", ")}">${last.map(h=>`<span><b>${examPct(h)}%</b><i class="${examPct(h)>=80?"ok":"ko"}" style="height:${Math.max(4,examPct(h)*.9)}px"></i><small>${new Date(h.start||h.t).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})}</small></span>`).join("")}</div>`:""}</section>`;
+}
+function bindExam(m){
+  document.querySelectorAll("[data-exam]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.exam, day=dayKey(Date.now()), ids=examSets(m,day)[i], h=examToday(m).get(i+1), f=h&&h.n===EX_N; if(!ids) return;
+    dialog({title:`Prova d'esame ${i+1}`, body:`${f?`<p style="margin:0 0 10px">L'hai già fatta oggi: <b>${h.ok} su ${h.n}</b> (${examPct(h)}%).</p>`:""}<p style="margin:0 0 14px">${EX_N} domande di ${esc(MAT[m].name)}. Niente segni e niente aiuti: giuste e sbagliate le vedi alla fine.</p><div class="ob-pick ob-pick--uno"><button id="ex-go">${f?"Rifai la prova":"Inizia la prova"}</button></div>`, actions:[]});
+    $("#ex-go").onclick=()=>{ closeDialog(); startSession({kind:"studio", title:`Prova d'esame ${i+1} · Materia ${m}`, ids, fb:"end", w:"all", src:"esame", meta:{blk:i+1, ord:"rand"}}); }; });
 }
 function bindOrd(m){
   const ow=$("#order-worst"); if(ow) ow.onclick=()=>{const ids=orderInsights(m).worst.slice(0,15); if(ids.length) startSession({kind:"studio",title:`Studia quelle che sbagli di più · Materia ${m}`,ids,fb:"now",w:"all",src:"ordine-errori"});};
@@ -3651,7 +3699,7 @@ function bindOrd(m){
     $("#ob-esame").onclick=()=>{ closeDialog(); startSession({kind:"studio", title:`Esame · ${title}`, ids:x.ids, fb:"end", w:"all", src:"ordine", meta:{blk:i+1, rnd:5}}); }; });
 }
 // esame di un blocco: stesse domande nello stesso ordine, senza segni né correzioni fino al riepilogo
-const isExam=T=>!!T && T.kind==="studio" && T.fb==="end" && (T.meta||{}).src==="ordine";
+const isExam=T=>!!T && T.kind==="studio" && T.fb==="end" && ["ordine","esame"].includes((T.meta||{}).src);
 /* ================= CATEGORIE E SOTTOCATEGORIE (come su Atena) ================= */
 function renderCategorie(){
   if(state.catDone===undefined){ try{ state.catDone=localStorage.getItem("palestra-ocf-catdone")==="1"; }catch(_){ state.catDone=false; } }
@@ -3864,12 +3912,12 @@ function openSaved(h){
 /* ================= riepilogo ================= */
 function studyReturnView(T){
   const first=T.items && T.items[0], m=first && Q[first.n-1][0];
-  return T.meta && ["ordine","ordine-errori"].includes(T.meta.src) && ORD[m] && ORD[m].every(g=>g[0]==="Argomenti")?"categorie":"materia";
+  return T.meta && ["ordine","ordine-errori","esame"].includes(T.meta.src) && ORD[m] && ORD[m].every(g=>g[0]==="Argomenti")?"categorie":"materia";
 }
 function renderRiepilogo(){
   const T=state.T, items=T.counted||T.items, isSim=T.kind==="sim";
   if(!items.length){ state.view="ordine"; return render(); } // uscita senza aver risposto: si torna ai blocchi
-  const ok=items.filter(x=>x.pick===0).length, err=items.filter(x=>x.pick!==null&&x.pick!==0).length, nd=items.filter(x=>x.pick===null).length;
+  const ok=items.filter(x=>x.pick===0).length, err=items.filter(x=>x.pick!==null&&x.pick!==0).length, nd=items.filter(x=>x.pick===null).length, tot=isExam(T)?items.length:ok+err;
   const pts=isSim?examPoints(items):null, pass=isSim&&pts>=80;
   const pageIcon=isSim?"quiz":T.kind==="migliora"?"trending_up":"school", pageTitle=isSim?"Mettiti alla prova":T.kind==="migliora"?"Migliora la tua preparazione":"Allenamento";
   const sel=Math.min(state.sel, items.length-1), x=items[sel];
@@ -3882,7 +3930,7 @@ function renderRiepilogo(){
       <div class="stat-card stat-card--visualizzati"><span class="stat-card__icon">${icon("visibility")}</span><span class="stat-card__label">Visualizzati</span><span class="stat-card__value">${items.length}</span></div>
       <div class="stat-card stat-card--esatte"><span class="stat-card__icon">${icon("check_circle")}</span><span class="stat-card__label">Esatte</span><span class="stat-card__value">${ok}</span></div>
       <div class="stat-card stat-card--errate"><span class="stat-card__icon">${icon("cancel")}</span><span class="stat-card__label">Errate</span><span class="stat-card__value">${err}</span></div>
-      <div class="stat-card stat-card--perc"><span class="stat-card__icon">${icon("verified")}</span><span class="stat-card__label">Percentuale</span><span class="stat-card__value">${ok+err?Math.round(ok/(ok+err)*100):0}<span class="of">%</span></span><span class="stat-card__sub">${ok} su ${ok+err} giuste${nd?` · ${nd} non date`:""}</span></div>
+      <div class="stat-card stat-card--perc"><span class="stat-card__icon">${icon("verified")}</span><span class="stat-card__label">Percentuale</span><span class="stat-card__value">${tot?Math.round(ok/tot*100):0}<span class="of">%</span></span><span class="stat-card__sub">${ok} su ${tot} giuste${nd?` · ${nd} non date`:""}</span></div>
     </div>
     ${T.timeUp?`<div class="alert">${icon("timer_off")}<span><b>Tempo scaduto.</b> Le domande a cui non hai risposto sono contate come non date, come all'esame.</span></div>`:""}
     ${T.sec!=null?`<div class="tempo-row">${icon("timer")}<span>Tempo totale <b>${mmss(T.sec)}</b></span><span class="sep">·</span><span>media <b>${items.length?Math.round(T.sec/items.length):0} s</b> a domanda</span><span class="sep">·</span><span>massimo per l'obiettivo <b>${mmss(goalFor(items.length))}</b></span>

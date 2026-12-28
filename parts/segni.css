@@ -165,3 +165,22 @@ body.fine .rq-head{overflow-wrap:anywhere;margin-bottom:8px}
 /* in esame la scelta è blu: il verde sembrerebbe «giusta» */
 .esame .quesito-alt-row.quesito-alt-row--selected{background:#E3F2FD;border-color:#1565C0;box-shadow:inset 0 0 0 1px #1565C0}
 .esame .quesito-alt-row--selected .quesito-alt-row__letter{color:#1565C0}
+/* prova d'esame, sotto i blocchi */
+.exam{margin-top:22px}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:18px}
+.ex-blk{min-width:0;height:64px;border-radius:12px;border:1px solid #1b5e20;background:#fff;color:#1b5e20;font:700 20px/1.15 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.ex-blk small{font-size:13px;font-weight:600;white-space:nowrap}
+.ex-blk.ok{background:#1b5e20;color:#fff}
+.ex-blk.ko{background:#ffe0b2;border-color:#b45309;color:#7a3500}
+.ex-blk.part{border-style:dashed}
+.exam .hint{margin:12px 0 0}
+.ex-stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.ex-stat span{background:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.3;color:#06403a;min-width:0}
+.ex-stat b{display:block;font-size:26px;line-height:1.2}
+.ex-tit{margin:18px 0 8px;font-size:15px;font-weight:700;color:#06403a}
+.ex-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;background:#fff;border-radius:12px;padding:14px}
+.ex-bars span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;color:#06403a}
+.ex-bars b{font-size:13px}.ex-bars small{font-size:12px}
+.ex-bars i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:#e08a1e}.ex-bars i.ok{background:#1b5e20}
+.ob-pick--uno{grid-template-columns:1fr!important}.ob-pick--uno button{min-height:64px!important;background:#1b5e20;border-color:#1b5e20;color:#fff}
+@media (max-width:599.98px){.ex-stat{grid-template-columns:1fr 1fr}.ex-bars{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:16px}}
