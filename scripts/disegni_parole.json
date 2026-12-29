@@ -1,0 +1,1763 @@
+{
+ "parole": {
+  "tarot": "tarocchi",
+  "shuriken": "stella ninja",
+  "mushroom": "fungo",
+  "mushrooms": "funghi",
+  "wooden": "legno",
+  "skeleton": "scheletro",
+  "shiny": "brillante",
+  "spiky": "spinoso",
+  "thorny": "spinoso",
+  "totem": "totem",
+  "teeth": "denti",
+  "velociraptor": "dinosauro",
+  "hourglass": "clessidra",
+  "column": "colonna",
+  "columns": "colonne",
+  "crosshair": "mirino",
+  "gamepad": "joystick",
+  "zombie": "zombi",
+  "smartphone": "telefono",
+  "video": "video",
+  "asteroid": "asteroide",
+  "ankh": "croce egizia",
+  "biohazard": "pericolo biologico",
+  "campfire": "falò",
+  "caravel": "caravella",
+  "exchange": "scambio",
+  "capitol": "campidoglio",
+  "cctv": "telecamera",
+  "handcuffs": "manette",
+  "flashlight": "torcia",
+  "ninja": "ninja",
+  "hazard": "pericolo",
+  "safe": "cassaforte",
+  "gears": "ingranaggi",
+  "gear": "ingranaggio",
+  "cog": "ingranaggio",
+  "target": "bersaglio",
+  "chess": "scacchi",
+  "checkered": "scacchi",
+  "house": "casa",
+  "home": "casa",
+  "helmet": "elmetto",
+  "badger": "tasso",
+  "prisoner": "prigioniero",
+  "jail": "prigione",
+  "prison": "prigione",
+  "plus": "più",
+  "minus": "meno",
+  "help": "aiuto",
+  "eye": "occhio",
+  "eyes": "occhi",
+  "book": "libro",
+  "clock": "orologio",
+  "calendar": "calendario",
+  "puzzle": "puzzle",
+  "brain": "cervello",
+  "mirror": "specchio",
+  "light": "luce",
+  "bulb": "lampadina",
+  "key": "chiave",
+  "lock": "lucchetto",
+  "padlock": "lucchetto",
+  "padlocked": "lucchetto",
+  "door": "porta",
+  "coin": "moneta",
+  "coins": "monete",
+  "money": "soldi",
+  "cash": "contanti",
+  "stack": "pila",
+  "pile": "mucchio",
+  "hand": "mano",
+  "hands": "mani",
+  "finger": "dito",
+  "fingers": "dita",
+  "arrow": "freccia",
+  "arrows": "frecce",
+  "sword": "spada",
+  "swords": "spade",
+  "shield": "scudo",
+  "shot": "colpo",
+  "king": "re",
+  "queen": "regina",
+  "card": "carta",
+  "cards": "carte",
+  "head": "testa",
+  "heart": "cuore",
+  "hearts": "cuori",
+  "star": "stella",
+  "stars": "stelle",
+  "sun": "sole",
+  "moon": "luna",
+  "tree": "albero",
+  "fire": "fuoco",
+  "water": "acqua",
+  "ship": "nave",
+  "boat": "barca",
+  "train": "treno",
+  "car": "macchina",
+  "truck": "camion",
+  "dog": "cane",
+  "cat": "gatto",
+  "horse": "cavallo",
+  "bird": "uccello",
+  "fish": "pesce",
+  "snake": "serpente",
+  "dragon": "drago",
+  "ghost": "fantasma",
+  "monster": "mostro",
+  "robot": "robot",
+  "bomb": "bomba",
+  "gun": "pistola",
+  "pistol": "pistola",
+  "hammer": "martello",
+  "axe": "ascia",
+  "knife": "coltello",
+  "ladder": "scala",
+  "stairs": "scale",
+  "tower": "torre",
+  "castle": "castello",
+  "bridge": "ponte",
+  "crown": "corona",
+  "wizard": "mago",
+  "witch": "strega",
+  "angel": "angelo",
+  "devil": "diavolo",
+  "pig": "maiale",
+  "cow": "mucca",
+  "sheep": "pecora",
+  "egg": "uovo",
+  "bread": "pane",
+  "apple": "mela",
+  "banana": "banana",
+  "wine": "vino",
+  "beer": "birra",
+  "coffee": "caffè",
+  "tea": "tè",
+  "cup": "tazza",
+  "bottle": "bottiglia",
+  "cake": "torta",
+  "ball": "palla",
+  "medal": "medaglia",
+  "trophy": "coppa",
+  "hat": "cappello",
+  "cap": "berretto",
+  "shoe": "scarpa",
+  "shoes": "scarpe",
+  "shirt": "maglietta",
+  "glasses": "occhiali",
+  "bag": "borsa",
+  "box": "scatola",
+  "chest": "forziere",
+  "ring": "anello",
+  "gem": "gemma",
+  "diamond": "diamante",
+  "letter": "lettera",
+  "envelope": "busta",
+  "pen": "penna",
+  "pencil": "matita",
+  "paper": "carta",
+  "scroll": "pergamena",
+  "map": "mappa",
+  "flag": "bandiera",
+  "bell": "campana",
+  "music": "musica",
+  "guitar": "chitarra",
+  "drum": "tamburo",
+  "phone": "telefono",
+  "computer": "computer",
+  "pc": "computer",
+  "bed": "letto",
+  "chair": "sedia",
+  "table": "tavolo",
+  "window": "finestra",
+  "fence": "recinto",
+  "road": "strada",
+  "mountain": "montagna",
+  "mountains": "montagne",
+  "river": "fiume",
+  "sea": "mare",
+  "island": "isola",
+  "rain": "pioggia",
+  "snow": "neve",
+  "cloud": "nuvola",
+  "clouds": "nuvole",
+  "lightning": "fulmine",
+  "wind": "vento",
+  "man": "uomo",
+  "woman": "donna",
+  "person": "persona",
+  "people": "persone",
+  "baby": "neonato",
+  "family": "famiglia",
+  "doctor": "medico",
+  "police": "polizia",
+  "soldier": "soldato",
+  "knight": "cavaliere",
+  "pirate": "pirata",
+  "thief": "ladro",
+  "judge": "giudice",
+  "run": "corsa",
+  "running": "corsa",
+  "walk": "camminare",
+  "jump": "salto",
+  "sleep": "dormire",
+  "think": "pensare",
+  "idea": "idea",
+  "talk": "parlare",
+  "question": "domanda",
+  "dead": "morto",
+  "death": "morte",
+  "skull": "teschio",
+  "grave": "tomba",
+  "bone": "osso",
+  "bones": "ossa",
+  "blood": "sangue",
+  "tooth": "dente",
+  "mouth": "bocca",
+  "nose": "naso",
+  "ear": "orecchio",
+  "foot": "piede",
+  "leg": "gamba",
+  "arm": "braccio",
+  "muscle": "muscolo",
+  "wheel": "ruota",
+  "engine": "motore",
+  "factory": "fabbrica",
+  "hospital": "ospedale",
+  "church": "chiesa",
+  "school": "scuola",
+  "bank": "banca",
+  "city": "città",
+  "village": "villaggio",
+  "farm": "fattoria",
+  "farmer": "contadino",
+  "scales": "bilancia",
+  "balance": "equilibrio",
+  "weight": "peso",
+  "ruler": "righello",
+  "scissors": "forbici",
+  "magnet": "magnete",
+  "chain": "catena",
+  "chains": "catene",
+  "rope": "corda",
+  "net": "rete",
+  "trap": "trappola",
+  "cage": "gabbia",
+  "umbrella": "ombrello",
+  "candle": "candela",
+  "lamp": "lampada",
+  "torch": "torcia",
+  "battery": "batteria",
+  "rocket": "razzo",
+  "plane": "aereo",
+  "airplane": "aereo",
+  "planet": "pianeta",
+  "earth": "terra",
+  "world": "mondo",
+  "upgrade": "miglioramento",
+  "growth": "crescita",
+  "big": "grande",
+  "small": "piccolo",
+  "broken": "rotto",
+  "crossed": "incrociati",
+  "flying": "volante",
+  "open": "aperto",
+  "closed": "chiuso",
+  "empty": "vuoto",
+  "full": "pieno",
+  "ice": "ghiaccio",
+  "gold": "oro",
+  "silver": "argento",
+  "stone": "pietra",
+  "rock": "roccia",
+  "wood": "legno",
+  "glass": "vetro",
+  "leaf": "foglia",
+  "flower": "fiore",
+  "plant": "pianta",
+  "spider": "ragno",
+  "bee": "ape",
+  "bear": "orso",
+  "bull": "toro",
+  "lion": "leone",
+  "tiger": "tigre",
+  "wolf": "lupo",
+  "fox": "volpe",
+  "rabbit": "coniglio",
+  "mouse": "topo",
+  "rat": "ratto",
+  "monkey": "scimmia",
+  "elephant": "elefante",
+  "turtle": "tartaruga",
+  "tortoise": "tartaruga",
+  "frog": "rana",
+  "duck": "anatra",
+  "eagle": "aquila",
+  "owl": "gufo",
+  "whale": "balena",
+  "shark": "squalo",
+  "octopus": "polpo",
+  "crab": "granchio",
+  "wing": "ala",
+  "wings": "ali",
+  "feather": "piuma",
+  "claw": "artiglio",
+  "claws": "artigli",
+  "paw": "zampa",
+  "poison": "veleno",
+  "potion": "pozione",
+  "magic": "magia",
+  "spell": "incantesimo",
+  "stamper": "timbro",
+  "handshake": "stretta di mano",
+  "tie": "cravatta",
+  "contract": "contratto",
+  "vault": "caveau",
+  "convict": "carcerato",
+  "imprisoned": "imprigionato",
+  "lifebuoy": "salvagente"
+ },
+ "esame": {
+  "writing-hand": [
+   "firma",
+   "firmare",
+   "sottoscrizione",
+   "procura",
+   "delega",
+   "rappresentante"
+  ],
+  "fountain-pen": [
+   "firma",
+   "firmare",
+   "sottoscrizione",
+   "notaio"
+  ],
+  "contract": [
+   "firma",
+   "firmare",
+   "sottoscrizione",
+   "contratto",
+   "accordo",
+   "patto",
+   "obbligazione",
+   "obbligazioni",
+   "cedola"
+  ],
+  "pen": [
+   "firma",
+   "firmare",
+   "sottoscrizione"
+  ],
+  "quill-ink": [
+   "firma",
+   "firmare",
+   "sottoscrizione",
+   "eredita",
+   "erede",
+   "testamento",
+   "successione",
+   "notaio"
+  ],
+  "handshake": [
+   "contratto",
+   "accordo",
+   "patto",
+   "prestito",
+   "credito",
+   "finanziamento",
+   "socio",
+   "soci",
+   "assemblea",
+   "riunione",
+   "garanzia",
+   "garante",
+   "fideiussione",
+   "pegno",
+   "procura",
+   "delega",
+   "rappresentante",
+   "agente",
+   "mediatore",
+   "broker",
+   "fusione"
+  ],
+  "page-with-curl": [
+   "contratto",
+   "accordo",
+   "patto",
+   "procura",
+   "delega",
+   "rappresentante"
+  ],
+  "shaking-hands": [
+   "contratto",
+   "accordo",
+   "patto"
+  ],
+  "umbrella": [
+   "assicurazione",
+   "polizza",
+   "assicurare"
+  ],
+  "shield": [
+   "assicurazione",
+   "polizza",
+   "assicurare",
+   "avvocato",
+   "difesa",
+   "garanzia",
+   "garante",
+   "fideiussione",
+   "pegno"
+  ],
+  "umbrella-with-rain-drops": [
+   "assicurazione",
+   "polizza",
+   "assicurare"
+  ],
+  "life-buoy": [
+   "assicurazione",
+   "polizza",
+   "assicurare"
+  ],
+  "checked-shield": [
+   "assicurazione",
+   "polizza",
+   "assicurare",
+   "garanzia",
+   "garante",
+   "fideiussione",
+   "pegno"
+  ],
+  "old-man": [
+   "pensione",
+   "previdenza",
+   "pensionato"
+  ],
+  "old-woman": [
+   "pensione",
+   "previdenza",
+   "pensionato"
+  ],
+  "older-person": [
+   "pensione",
+   "previdenza",
+   "pensionato"
+  ],
+  "piggy-bank": [
+   "pensione",
+   "previdenza",
+   "pensionato"
+  ],
+  "palm-tree": [
+   "pensione",
+   "previdenza",
+   "pensionato"
+  ],
+  "scroll": [
+   "eredita",
+   "erede",
+   "testamento",
+   "successione",
+   "obbligazione",
+   "obbligazioni",
+   "cedola",
+   "notaio",
+   "legge",
+   "norma",
+   "codice",
+   "diritto"
+  ],
+  "coffin": [
+   "eredita",
+   "erede",
+   "testamento",
+   "successione"
+  ],
+  "family-tree": [
+   "eredita",
+   "erede",
+   "testamento",
+   "successione"
+  ],
+  "family-house": [
+   "eredita",
+   "erede",
+   "testamento",
+   "successione",
+   "divorzio",
+   "separazione"
+  ],
+  "tombstone": [
+   "eredita",
+   "erede",
+   "testamento",
+   "successione"
+  ],
+  "headstone": [
+   "eredita",
+   "erede",
+   "testamento",
+   "successione"
+  ],
+  "wrapped-gift": [
+   "donazione",
+   "donare",
+   "beneficiario"
+  ],
+  "present": [
+   "donazione",
+   "donare"
+  ],
+  "receive-money": [
+   "donazione",
+   "donare",
+   "prestito",
+   "credito",
+   "finanziamento",
+   "beneficiario",
+   "reddito",
+   "stipendio"
+  ],
+  "money-with-wings": [
+   "tassa",
+   "tasse",
+   "imposta",
+   "imposte",
+   "tributo",
+   "fisco",
+   "calo",
+   "ribasso",
+   "perdita",
+   "diminuzione",
+   "scendere",
+   "minusvalenza",
+   "debito",
+   "inflazione",
+   "fallimento",
+   "insolvenza",
+   "liquidazione"
+  ],
+  "receipt": [
+   "tassa",
+   "tasse",
+   "imposta",
+   "imposte",
+   "tributo",
+   "fisco",
+   "obbligazione",
+   "obbligazioni",
+   "cedola",
+   "multa",
+   "sanzione",
+   "costo",
+   "prezzo",
+   "commissione",
+   "spesa"
+  ],
+  "pay-money": [
+   "tassa",
+   "tasse",
+   "imposta",
+   "imposte",
+   "tributo",
+   "fisco",
+   "debito",
+   "multa",
+   "sanzione"
+  ],
+  "coins": [
+   "tassa",
+   "tasse",
+   "imposta",
+   "imposte",
+   "tributo",
+   "fisco",
+   "costo",
+   "prezzo",
+   "commissione",
+   "spesa"
+  ],
+  "money-bag": [
+   "tassa",
+   "tasse",
+   "imposta",
+   "imposte",
+   "tributo",
+   "fisco",
+   "interesse",
+   "interessi",
+   "rendimento",
+   "guadagno",
+   "plusvalenza",
+   "fondo",
+   "fondi",
+   "portafoglio",
+   "premio",
+   "antiriciclaggio",
+   "reddito",
+   "stipendio",
+   "patrimonio",
+   "ricchezza"
+  ],
+  "hundred-points": [
+   "percentuale",
+   "tasso",
+   "aliquota"
+  ],
+  "pie-chart": [
+   "percentuale",
+   "tasso",
+   "aliquota",
+   "fondo",
+   "fondi",
+   "portafoglio",
+   "quota",
+   "quote",
+   "parte"
+  ],
+  "chart": [
+   "percentuale",
+   "tasso",
+   "aliquota"
+  ],
+  "chart-increasing": [
+   "interesse",
+   "interessi",
+   "rendimento",
+   "guadagno",
+   "crescita",
+   "aumento",
+   "salire",
+   "rialzo",
+   "plusvalenza",
+   "azione",
+   "azioni",
+   "borsa",
+   "titolo",
+   "titoli",
+   "mercato",
+   "inflazione",
+   "varianza",
+   "deviazione",
+   "curva",
+   "consulente",
+   "finanziario"
+  ],
+  "profit": [
+   "interesse",
+   "interessi",
+   "rendimento",
+   "guadagno",
+   "plusvalenza"
+  ],
+  "growth": [
+   "interesse",
+   "interessi",
+   "rendimento",
+   "guadagno",
+   "crescita",
+   "aumento",
+   "salire",
+   "rialzo"
+  ],
+  "coins-pile": [
+   "interesse",
+   "interessi",
+   "rendimento",
+   "guadagno"
+  ],
+  "seedling": [
+   "interesse",
+   "interessi",
+   "rendimento",
+   "guadagno",
+   "vita"
+  ],
+  "up-arrow": [
+   "crescita",
+   "aumento",
+   "salire",
+   "rialzo"
+  ],
+  "progression": [
+   "crescita",
+   "aumento",
+   "salire",
+   "rialzo"
+  ],
+  "stairs-goal": [
+   "crescita",
+   "aumento",
+   "salire",
+   "rialzo"
+  ],
+  "chart-decreasing": [
+   "calo",
+   "ribasso",
+   "perdita",
+   "diminuzione",
+   "scendere",
+   "minusvalenza"
+  ],
+  "down-arrow": [
+   "calo",
+   "ribasso",
+   "perdita",
+   "diminuzione",
+   "scendere",
+   "minusvalenza"
+  ],
+  "falling": [
+   "calo",
+   "ribasso",
+   "perdita",
+   "diminuzione",
+   "scendere",
+   "minusvalenza"
+  ],
+  "locked": [
+   "cassaforte",
+   "sicuro",
+   "sicurezza",
+   "mutuo",
+   "ipoteca",
+   "garanzia",
+   "garante",
+   "fideiussione",
+   "pegno",
+   "privacy",
+   "segreto",
+   "riservato"
+  ],
+  "bank": [
+   "cassaforte",
+   "sicuro",
+   "sicurezza",
+   "mutuo",
+   "ipoteca",
+   "prestito",
+   "credito",
+   "finanziamento",
+   "patrimonio",
+   "ricchezza"
+  ],
+  "strongbox": [
+   "cassaforte",
+   "sicuro",
+   "sicurezza"
+  ],
+  "bar-chart": [
+   "azione",
+   "azioni",
+   "borsa",
+   "titolo",
+   "titoli",
+   "mercato",
+   "bilancio",
+   "contabilita",
+   "media",
+   "statistica"
+  ],
+  "stockpiles": [
+   "azione",
+   "azioni",
+   "borsa",
+   "titolo",
+   "titoli",
+   "mercato"
+  ],
+  "ox": [
+   "azione",
+   "azioni",
+   "borsa",
+   "titolo",
+   "titoli",
+   "mercato"
+  ],
+  "bull": [
+   "azione",
+   "azioni",
+   "borsa",
+   "titolo",
+   "titoli",
+   "mercato"
+  ],
+  "bear": [
+   "azione",
+   "azioni",
+   "borsa",
+   "titolo",
+   "titoli",
+   "mercato"
+  ],
+  "page-facing-up": [
+   "obbligazione",
+   "obbligazioni",
+   "cedola"
+  ],
+  "briefcase": [
+   "fondo",
+   "fondi",
+   "portafoglio",
+   "societa",
+   "azienda",
+   "impresa",
+   "amministratore",
+   "dirigente",
+   "avvocato",
+   "difesa",
+   "consulente",
+   "finanziario"
+  ],
+  "wallet": [
+   "fondo",
+   "fondi",
+   "portafoglio"
+  ],
+  "purse": [
+   "fondo",
+   "fondi",
+   "portafoglio"
+  ],
+  "warning": [
+   "rischio",
+   "volatilita",
+   "multa",
+   "sanzione",
+   "importante",
+   "attenzione",
+   "ricorda",
+   "trappola",
+   "tranello"
+  ],
+  "game-die": [
+   "rischio",
+   "volatilita"
+  ],
+  "roller-coaster": [
+   "rischio",
+   "volatilita",
+   "varianza",
+   "deviazione",
+   "curva"
+  ],
+  "dice-fire": [
+   "rischio",
+   "volatilita"
+  ],
+  "person-climbing": [
+   "rischio",
+   "volatilita"
+  ],
+  "hazard-sign": [
+   "rischio",
+   "volatilita"
+  ],
+  "house": [
+   "mutuo",
+   "ipoteca",
+   "residenza",
+   "estero"
+  ],
+  "house-with-garden": [
+   "mutuo",
+   "ipoteca"
+  ],
+  "house-keys": [
+   "mutuo",
+   "ipoteca"
+  ],
+  "key": [
+   "mutuo",
+   "ipoteca",
+   "garanzia",
+   "garante",
+   "fideiussione",
+   "pegno"
+  ],
+  "credit-card": [
+   "prestito",
+   "credito",
+   "finanziamento",
+   "debito"
+  ],
+  "cash": [
+   "prestito",
+   "credito",
+   "finanziamento",
+   "reddito",
+   "stipendio",
+   "liquidita"
+  ],
+  "chains": [
+   "debito"
+  ],
+  "balloon": [
+   "inflazione"
+  ],
+  "fuel-pump": [
+   "inflazione"
+  ],
+  "balance-scale": [
+   "bilancio",
+   "contabilita",
+   "tribunale",
+   "processo",
+   "sentenza",
+   "legge",
+   "norma",
+   "codice",
+   "diritto",
+   "media",
+   "statistica"
+  ],
+  "ledger": [
+   "bilancio",
+   "contabilita"
+  ],
+  "abacus": [
+   "bilancio",
+   "contabilita",
+   "media",
+   "statistica",
+   "divisione",
+   "moltiplicazione",
+   "somma",
+   "addizione",
+   "totale"
+  ],
+  "spiral-notepad": [
+   "bilancio",
+   "contabilita"
+  ],
+  "office-building": [
+   "societa",
+   "azienda",
+   "impresa"
+  ],
+  "factory": [
+   "societa",
+   "azienda",
+   "impresa"
+  ],
+  "shop": [
+   "societa",
+   "azienda",
+   "impresa"
+  ],
+  "busts-in-silhouette": [
+   "socio",
+   "soci",
+   "assemblea",
+   "riunione"
+  ],
+  "round-table": [
+   "socio",
+   "soci",
+   "assemblea",
+   "riunione"
+  ],
+  "conversation": [
+   "socio",
+   "soci",
+   "assemblea",
+   "riunione"
+  ],
+  "speech-balloon": [
+   "socio",
+   "soci",
+   "assemblea",
+   "riunione"
+  ],
+  "office-worker": [
+   "amministratore",
+   "dirigente",
+   "consulente",
+   "finanziario"
+  ],
+  "person-with-crown": [
+   "amministratore",
+   "dirigente"
+  ],
+  "necktie": [
+   "amministratore",
+   "dirigente",
+   "consulente",
+   "finanziario"
+  ],
+  "stamper": [
+   "notaio"
+  ],
+  "man-judge": [
+   "avvocato",
+   "difesa"
+  ],
+  "classical-building": [
+   "avvocato",
+   "difesa",
+   "tribunale",
+   "processo",
+   "sentenza",
+   "legge",
+   "norma",
+   "codice",
+   "diritto"
+  ],
+  "gavel": [
+   "tribunale",
+   "processo",
+   "sentenza"
+  ],
+  "judge": [
+   "tribunale",
+   "processo",
+   "sentenza"
+  ],
+  "tribunal-jury": [
+   "tribunale",
+   "processo",
+   "sentenza"
+  ],
+  "open-book": [
+   "legge",
+   "norma",
+   "codice",
+   "diritto"
+  ],
+  "law-star": [
+   "legge",
+   "norma",
+   "codice",
+   "diritto"
+  ],
+  "ring": [
+   "garanzia",
+   "garante",
+   "fideiussione",
+   "pegno",
+   "coniuge",
+   "marito",
+   "moglie"
+  ],
+  "speaking-head": [
+   "procura",
+   "delega",
+   "rappresentante"
+  ],
+  "cross-mark": [
+   "nullo",
+   "nullita",
+   "annullamento",
+   "annullare",
+   "cancellare",
+   "sbagliato",
+   "errore",
+   "no",
+   "falso"
+  ],
+  "prohibited": [
+   "nullo",
+   "nullita",
+   "annullamento",
+   "annullare",
+   "cancellare"
+  ],
+  "wastebasket": [
+   "nullo",
+   "nullita",
+   "annullamento",
+   "annullare",
+   "cancellare"
+  ],
+  "cancel": [
+   "nullo",
+   "nullita",
+   "annullamento",
+   "annullare",
+   "cancellare",
+   "sbagliato",
+   "errore",
+   "no",
+   "falso"
+  ],
+  "door": [
+   "recesso",
+   "uscita"
+  ],
+  "exit-door": [
+   "recesso",
+   "uscita"
+  ],
+  "person-walking": [
+   "recesso",
+   "uscita"
+  ],
+  "left-arrow": [
+   "recesso",
+   "uscita"
+  ],
+  "broken-heart": [
+   "rescissione",
+   "risoluzione",
+   "rottura",
+   "divorzio",
+   "separazione",
+   "fallimento",
+   "insolvenza",
+   "liquidazione"
+  ],
+  "scissors": [
+   "rescissione",
+   "risoluzione",
+   "rottura",
+   "scissione"
+  ],
+  "broken-chain": [
+   "rescissione",
+   "risoluzione",
+   "rottura"
+  ],
+  "hourglass-not-done": [
+   "scadenza",
+   "termine",
+   "durata"
+  ],
+  "calendar": [
+   "scadenza",
+   "termine",
+   "durata",
+   "tempo",
+   "lungo"
+  ],
+  "alarm-clock": [
+   "scadenza",
+   "termine",
+   "durata"
+  ],
+  "stopwatch": [
+   "scadenza",
+   "termine",
+   "durata"
+  ],
+  "hourglass": [
+   "scadenza",
+   "termine",
+   "durata"
+  ],
+  "trophy": [
+   "premio"
+  ],
+  "1st-place-medal": [
+   "premio"
+  ],
+  "collision": [
+   "sinistro",
+   "incidente",
+   "danno"
+  ],
+  "fire": [
+   "sinistro",
+   "incidente",
+   "danno",
+   "fusione"
+  ],
+  "ambulance": [
+   "sinistro",
+   "incidente",
+   "danno"
+  ],
+  "bust-in-silhouette": [
+   "beneficiario"
+  ],
+  "red-heart": [
+   "vita"
+  ],
+  "life-support": [
+   "vita"
+  ],
+  "baby": [
+   "vita",
+   "minore",
+   "figlio",
+   "figli"
+  ],
+  "hearts": [
+   "vita"
+  ],
+  "person-in-manual-wheelchair": [
+   "invalidita",
+   "malattia",
+   "infortunio"
+  ],
+  "crutch": [
+   "invalidita",
+   "malattia",
+   "infortunio"
+  ],
+  "hospital": [
+   "invalidita",
+   "malattia",
+   "infortunio"
+  ],
+  "adhesive-bandage": [
+   "invalidita",
+   "malattia",
+   "infortunio"
+  ],
+  "pill": [
+   "invalidita",
+   "malattia",
+   "infortunio"
+  ],
+  "eye": [
+   "vigilanza",
+   "controllo",
+   "consob",
+   "autorita"
+  ],
+  "magnifying-glass-tilted-left": [
+   "vigilanza",
+   "controllo",
+   "consob",
+   "autorita"
+  ],
+  "police-officer": [
+   "vigilanza",
+   "controllo",
+   "consob",
+   "autorita",
+   "multa",
+   "sanzione"
+  ],
+  "cctv-camera": [
+   "vigilanza",
+   "controllo",
+   "consob",
+   "autorita"
+  ],
+  "detective": [
+   "vigilanza",
+   "controllo",
+   "consob",
+   "autorita",
+   "antiriciclaggio"
+  ],
+  "washing-machine": [
+   "antiriciclaggio"
+  ],
+  "shushing-face": [
+   "privacy",
+   "segreto",
+   "riservato"
+  ],
+  "eye-in-speech-bubble": [
+   "privacy",
+   "segreto",
+   "riservato"
+  ],
+  "secret-book": [
+   "privacy",
+   "segreto",
+   "riservato"
+  ],
+  "dollar-banknote": [
+   "reddito",
+   "stipendio"
+  ],
+  "globe-showing-europe-africa": [
+   "residenza",
+   "estero"
+  ],
+  "airplane": [
+   "residenza",
+   "estero"
+  ],
+  "passport-control": [
+   "residenza",
+   "estero"
+  ],
+  "passport": [
+   "residenza",
+   "estero"
+  ],
+  "wavy-dash": [
+   "varianza",
+   "deviazione",
+   "curva"
+  ],
+  "divide": [
+   "divisione",
+   "moltiplicazione"
+  ],
+  "multiply": [
+   "divisione",
+   "moltiplicazione"
+  ],
+  "plus": [
+   "somma",
+   "addizione",
+   "totale"
+  ],
+  "input-numbers": [
+   "somma",
+   "addizione",
+   "totale"
+  ],
+  "cross-mark-button": [
+   "sbagliato",
+   "errore",
+   "no",
+   "falso"
+  ],
+  "thumbs-down": [
+   "sbagliato",
+   "errore",
+   "no",
+   "falso"
+  ],
+  "check-mark-button": [
+   "giusto",
+   "vero",
+   "corretto",
+   "si",
+   "ok"
+  ],
+  "check-mark": [
+   "giusto",
+   "vero",
+   "corretto",
+   "si",
+   "ok"
+  ],
+  "thumbs-up": [
+   "giusto",
+   "vero",
+   "corretto",
+   "si",
+   "ok"
+  ],
+  "ok-hand": [
+   "giusto",
+   "vero",
+   "corretto",
+   "si",
+   "ok"
+  ],
+  "confirmed": [
+   "giusto",
+   "vero",
+   "corretto",
+   "si",
+   "ok"
+  ],
+  "bullseye": [
+   "bersaglio",
+   "obiettivo",
+   "scopo"
+  ],
+  "archery-target": [
+   "bersaglio",
+   "obiettivo",
+   "scopo"
+  ],
+  "goal-net": [
+   "bersaglio",
+   "obiettivo",
+   "scopo"
+  ],
+  "chequered-flag": [
+   "bersaglio",
+   "obiettivo",
+   "scopo"
+  ],
+  "on-target": [
+   "bersaglio",
+   "obiettivo",
+   "scopo"
+  ],
+  "exclamation-question-mark": [
+   "importante",
+   "attenzione",
+   "ricorda"
+  ],
+  "red-exclamation-mark": [
+   "importante",
+   "attenzione",
+   "ricorda"
+  ],
+  "pushpin": [
+   "importante",
+   "attenzione",
+   "ricorda",
+   "memoria",
+   "ricordare"
+  ],
+  "star": [
+   "importante",
+   "attenzione",
+   "ricorda",
+   "eccezione",
+   "speciale"
+  ],
+  "reminder-ribbon": [
+   "importante",
+   "attenzione",
+   "ricorda"
+  ],
+  "red-question-mark": [
+   "domanda",
+   "dubbio"
+  ],
+  "thinking-face": [
+   "domanda",
+   "dubbio"
+  ],
+  "person-shrugging": [
+   "domanda",
+   "dubbio"
+  ],
+  "uncertainty": [
+   "domanda",
+   "dubbio"
+  ],
+  "help": [
+   "domanda",
+   "dubbio"
+  ],
+  "mouse-trap": [
+   "trappola",
+   "tranello"
+  ],
+  "spider-web": [
+   "trappola",
+   "tranello"
+  ],
+  "sparkles": [
+   "eccezione",
+   "speciale"
+  ],
+  "unicorn": [
+   "eccezione",
+   "speciale"
+  ],
+  "brain": [
+   "memoria",
+   "ricordare"
+  ],
+  "elephant": [
+   "memoria",
+   "ricordare"
+  ],
+  "floppy-disk": [
+   "memoria",
+   "ricordare"
+  ],
+  "prisoner": [
+   "prigione",
+   "carcere"
+  ],
+  "imprisoned": [
+   "prigione",
+   "carcere"
+  ],
+  "handcuffs": [
+   "prigione",
+   "carcere"
+  ],
+  "chess-pawn": [
+   "scacchi"
+  ],
+  "chess-king": [
+   "scacchi"
+  ],
+  "chess-queen": [
+   "scacchi"
+  ],
+  "chess-knight": [
+   "scacchi"
+  ],
+  "chess-rook": [
+   "scacchi"
+  ],
+  "chess-bishop": [
+   "scacchi"
+  ],
+  "gold-bar": [
+   "lingotto"
+  ],
+  "gold-stack": [
+   "lingotto",
+   "patrimonio",
+   "ricchezza"
+  ],
+  "gem-stone": [
+   "patrimonio",
+   "ricchezza"
+  ],
+  "child": [
+   "minore",
+   "figlio",
+   "figli"
+  ],
+  "boy": [
+   "minore",
+   "figlio",
+   "figli"
+  ],
+  "girl": [
+   "minore",
+   "figlio",
+   "figli"
+  ],
+  "wedding": [
+   "coniuge",
+   "marito",
+   "moglie"
+  ],
+  "person-with-veil": [
+   "coniuge",
+   "marito",
+   "moglie"
+  ],
+  "shopping-cart": [
+   "consumatore",
+   "cliente",
+   "costo",
+   "prezzo",
+   "commissione",
+   "spesa"
+  ],
+  "person-raising-hand": [
+   "consumatore",
+   "cliente"
+  ],
+  "shopping-bags": [
+   "consumatore",
+   "cliente"
+  ],
+  "telephone-receiver": [
+   "agente",
+   "mediatore",
+   "broker"
+  ],
+  "pizza-slice": [
+   "quota",
+   "quote",
+   "parte"
+  ],
+  "pizza": [
+   "quota",
+   "quote",
+   "parte"
+  ],
+  "cake-slice": [
+   "quota",
+   "quote",
+   "parte"
+  ],
+  "axe": [
+   "scissione"
+  ],
+  "sinking-ship": [
+   "fallimento",
+   "insolvenza",
+   "liquidazione"
+  ],
+  "empty-nest": [
+   "fallimento",
+   "insolvenza",
+   "liquidazione"
+  ],
+  "label": [
+   "costo",
+   "prezzo",
+   "commissione",
+   "spesa"
+  ],
+  "price-tag": [
+   "costo",
+   "prezzo",
+   "commissione",
+   "spesa"
+  ],
+  "rainbow": [
+   "diversificazione"
+  ],
+  "basket": [
+   "diversificazione"
+  ],
+  "artist-palette": [
+   "diversificazione"
+  ],
+  "droplet": [
+   "liquidita"
+  ],
+  "water-wave": [
+   "liquidita"
+  ],
+  "potable-water": [
+   "liquidita"
+  ],
+  "hourglass-done": [
+   "tempo",
+   "lungo",
+   "termine"
+  ],
+  "snail": [
+   "tempo",
+   "lungo",
+   "termine"
+  ],
+  "turtle": [
+   "tempo",
+   "lungo",
+   "termine"
+  ],
+  "rabbit": [
+   "breve",
+   "veloce",
+   "rapido"
+  ],
+  "high-voltage": [
+   "breve",
+   "veloce",
+   "rapido"
+  ],
+  "running-shoe": [
+   "breve",
+   "veloce",
+   "rapido"
+  ],
+  "racing-car": [
+   "breve",
+   "veloce",
+   "rapido"
+  ],
+  "percento": [
+   "tasso",
+   "tassi",
+   "aliquota",
+   "interesse",
+   "interessi",
+   "rendimento"
+  ]
+ },
+ "escludi": [],
+ "nostri": [
+  [
+   "percento",
+   "percento",
+   [
+    "percentuale",
+    "per",
+    "cento"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M25 6L7 26M9 5a4 4 0 1 0 .01 0M23 19a4 4 0 1 0 .01 0\"/></g>"
+  ],
+  [
+   "euro",
+   "euro",
+   [
+    "soldi",
+    "moneta",
+    "valuta"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M25 7a10.5 10.5 0 1 0 0 18M4 13h14M4 19h13\"/></g>"
+  ],
+  [
+   "paragrafo",
+   "paragrafo",
+   [
+    "articolo",
+    "legge",
+    "norma",
+    "comma"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 8a5 4 0 0 0-10 0c0 5 11 5 11 10 0 3-3 4-6 4M11 24a5 4 0 0 0 10 0c0-5-11-5-11-10 0-3 3-4 6-4\"/></g>"
+  ],
+  [
+   "uguale",
+   "uguale",
+   [
+    "pari",
+    "stesso"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 12h20M6 20h20\"/></g>"
+  ],
+  [
+   "diverso",
+   "diverso",
+   [
+    "differente",
+    "non",
+    "uguale"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 12h20M6 20h20M21 5L11 27\"/></g>"
+  ],
+  [
+   "maggiore",
+   "maggiore di",
+   [
+    "piu",
+    "grande"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 6l17 10L8 26\"/></g>"
+  ],
+  [
+   "minore-di",
+   "minore di",
+   [
+    "meno",
+    "piccolo"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 6L7 16l17 10\"/></g>"
+  ],
+  [
+   "circa",
+   "circa",
+   [
+    "approssimato",
+    "simile"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 13c4-5 7-5 11-2s7 3 11-2M5 22c4-5 7-5 11-2s7 3 11-2\"/></g>"
+  ],
+  [
+   "radice",
+   "radice quadrata",
+   [
+    "matematica"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 17l4-2 5 11L18 6h10\"/></g>"
+  ],
+  [
+   "sommatoria",
+   "sommatoria",
+   [
+    "somma",
+    "totale",
+    "matematica"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 9V6H7l10 10L7 26h17v-3\"/></g>"
+  ],
+  [
+   "parentesi",
+   "parentesi",
+   [
+    "gruppo"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4C5 11 5 21 11 28M21 4c6 7 6 17 0 24\"/></g>"
+  ],
+  [
+   "virgolette",
+   "virgolette",
+   [
+    "citazione"
+   ],
+   "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 20c4-1 6-4 6-10H7v6h6M19 20c4-1 6-4 6-10h-6v6h6\"/></g>"
+  ]
+ ]
+}

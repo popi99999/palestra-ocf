@@ -1056,6 +1056,25 @@ body.fine .rq-head{overflow-wrap:anywhere;margin-bottom:8px}
 @media (max-width:599.98px){.ann-bar .ann-grp{grid-template-columns:repeat(7,minmax(0,1fr))}.ann-bar .ann-grp.ann-ws{grid-template-columns:1.5fr repeat(4,minmax(0,1fr))}.ann-bar .ann-grp.ann-cols{grid-template-columns:repeat(10,minmax(0,1fr))}.ann-grp .ann-stb{width:100%}}
 /* con la Pencil: la mano appoggiata a lungo non deve selezionare il testo */
 html.mano #view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* emoji e simboli: pannello di ricerca, in alto così la tastiera non lo copre */
+#ico{position:fixed;z-index:70;left:50%;transform:translateX(-50%);width:min(680px,calc(100vw - 16px));height:620px;box-sizing:border-box;background:#fff;border:1px solid var(--ocf-line);border-radius:18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.55);padding:12px;display:flex;flex-direction:column;gap:10px;color:var(--ocf-ink)}
+#ico button{font-family:inherit;cursor:pointer}
+.ico-top{display:flex;gap:8px}
+#ico-q{flex:1;min-width:0;height:48px;box-sizing:border-box;border:1.5px solid var(--ocf-line);border-radius:12px;padding:0 14px;font-size:18px;font-family:inherit;color:inherit;background:#fff}
+#ico-q:focus{outline:3px solid var(--ocf-brand-green);outline-offset:0}
+.ico-x{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:12px;background:#eef1ef;font-size:20px;color:inherit}
+.ico-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef1ef;border-radius:12px;padding:4px}
+.ico-seg button{border:0;border-radius:9px;min-height:42px;background:transparent;font-size:16px;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.ico-seg button[aria-pressed="true"]{background:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.ico-g{display:flex;gap:6px;overflow-x:auto;flex:0 0 auto;-webkit-overflow-scrolling:touch}
+.ico-g button{flex:0 0 auto;min-height:42px;padding:0 14px;border:1px solid var(--ocf-line);border-radius:21px;background:#fff;font-size:16px;color:inherit;white-space:nowrap}
+.ico-g button[aria-pressed="true"]{background:var(--ocf-brand-green);border-color:var(--ocf-brand-green);color:#fff}
+.ico-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));grid-auto-rows:60px;gap:6px;-webkit-overflow-scrolling:touch}
+.ico-b{border:0;border-radius:12px;background:#f5f7f6;padding:10px;color:var(--ico,#212121);display:grid;place-items:center;min-width:0}
+.ico-b svg{width:100%;height:40px;display:block}
+.ico-b:active{background:var(--ocf-brand-green-soft)}
+.ico-none{grid-column:1/-1;font-size:17px;padding:14px;margin:0}
+@media (max-width:599.98px){.ann-bar .ann-grp{grid-template-columns:repeat(8,minmax(0,1fr))}}
 
 </style>
 
@@ -1316,7 +1335,7 @@ async function doSync(){
   return canon(persisted())!==before;
 }
 let syncTimer=null;
-const typingNote=()=>{ if(ann.drag) return true; const a=document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#view")); };
+const typingNote=()=>{ if(ann.drag || document.getElementById("ico")) return true; const a=document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#view")); };
 let renderTm=null, renderWait=false; // un ridisegno rimandato perché si scriveva, si segnava o c'era una finestra aperta: si riprova finché si può
 function safeRender(){
   clearTimeout(renderTm); if(state.view==="session"){ renderWait=false; return; }
@@ -1349,7 +1368,7 @@ function recoverLive(){
   if(e){ S.h.push(e); derive(); lsWrite(); }
 }
 // --- aggiornamento automatico: una scheda o un'app rimasta aperta passa da sola alla versione nuova
-const APP_VERSION="20261229-133921";
+const APP_VERSION="20261229-135131";
 // quando esce una versione nuova la pagina si aggiorna da sola: prima si scarica e si controlla che sia davvero quella nuova,
 // poi si ricarica appena non si sta facendo niente, tornando nello stesso punto
 const UPD_KEY="palestra-ocf-upd", BACK_KEY="palestra-ocf-back";
@@ -1653,6 +1672,7 @@ function dialogOpen(){ return !!$("#dlg").innerHTML; }
    Testo:  ["h"|"u", campo, inizio, fine, colore]
    Forme:  [una sigla di ANN_SH, campo, lettera, dx, dy, larghezza, altezza, colore]   (misure in centesimi di em)
    Penna:  ["p", campo, lettera, dx, dy, [x,y,…], colore]
+   Emoji:  ["E", campo, lettera, dx, dy, larghezza, altezza, colore, "file.nome"]   (vedi disegni.js)
    In fondo possono esserci lo spessore, 1-4 (assente = 2, medio), il tipo di tratto (ANN_ST) e, per il pennello, la pressione: una cifra 0-9 per punto.
    Salvati in S.n["d:<numero>"] = [ora, testo JSON]: si sincronizzano come le domande salvate. */
 const ANN_MAX=60000; // limite dei segni di una domanda, lo stesso di cleanNotes: oltre, il testo verrebbe tagliato e i segni persi
@@ -1675,7 +1695,7 @@ const annS=(k,v)=>ANN_ST[annFam(k)].some(x=>x[0]===v)?v:"";
 const ANN_W=[0,1.4,2.6,4.8,8], ANN_WU=[0,.07,.15,.26,.4], ANN_WN=["","Fine","Medio","Grosso","Molto grosso"]; // spessori: forme e matita in px, sottolineatura in em
 const annW=(m,i)=>[1,2,3,4].includes(m[i])?m[i]:2;
 const ANN_KEY="palestra-ocf-penna";
-const ann={tool:null, col:ANN_COL[0], custom:"#6D4C41", w:2, cover:false, undo:{}, seen:{}, drag:null, open:null, pen:navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)>=700, last:"p", prev:null, tap:null, sh:"o", st:{p:"",u:"",s:""}, pop:null}; // pen: su iPad, o dove si è usata una Pencil, il dito scorre e basta; su iPhone segna il dito
+const ann={tool:null, col:ANN_COL[0], custom:"#6D4C41", w:2, cover:false, undo:{}, seen:{}, drag:null, open:null, pen:navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)>=700, last:"p", prev:null, tap:null, sh:"o", st:{p:"",u:"",s:""}, pop:null, sel:null, emo:null, back:null}; // pen: su iPad, o dove si è usata una Pencil, il dito scorre e basta; su iPhone segna il dito
 try{ const c=JSON.parse(lsGet(ANN_KEY)||"{}"); if(/^#[0-9a-f]{6}$/i.test(c.col)) ann.col=c.col; if(/^#[0-9a-f]{6}$/i.test(c.custom)) ann.custom=c.custom; if([1,2,3,4].includes(c.w)) ann.w=c.w; ann.cover=c.cover===true; if(ANN_SHK.has(c.sh)) ann.sh=c.sh; for(const f of ["p","u","s"]) if(c.st && ANN_ST[f].some(x=>x[0]===c.st[f])) ann.st[f]=c.st[f]; if(c.pen) ann.pen=true; }catch(e){}
 // i colori aggiunti da te: una nota come le altre, quindi uguali su tutti i dispositivi
 const ANN_MINE="k:colori", ANN_MINE_MAX=300; // 300 colori stanno nei 4000 caratteri di una nota
@@ -1691,6 +1711,7 @@ function annOf(n){ // i dati arrivano anche dal server: si accetta solo ciò che
   const v=(Array.isArray(a)?a:[]).filter(m=>{ if(!Array.isArray(m) || ![0,1,2,3,4].includes(m[1])) return false; const len=annField(n,m[1]).length;
     if(!Number.isInteger(m[2]) || m[2]<0 || m[2]>=len) return false;
     if(m[0]==="h"||m[0]==="u") return Number.isInteger(m[3]) && m[3]>m[2] && m[3]<=len && col(m[4]);
+    if(m[0]==="E") return [3,4,5,6].every(i=>num(m[i],2e4)) && m[5]>0 && m[6]>0 && col(m[7]) && ICO_ID.test(m[8]);
     if(ANN_SHK.has(m[0])) return [3,4,5,6].every(i=>num(m[i],2e4)) && col(m[7]);
     return m[0]==="p" && num(m[3],2e4) && num(m[4],2e4) && Array.isArray(m[5]) && m[5].length>=4 && m[5].length%2===0 && m[5].every(x=>num(x,2e4)) && col(m[6]); });
   _annCache.set(n,{raw,v}); return v;
@@ -1781,15 +1802,16 @@ function annKeep(P,tol){ // toglie i punti che non cambiano la forma (Douglas-Pe
     if(m>0){ keep[m]=1; st.push([a,m],[m,b]); } }
   return keep; }
 function annPaint(box, draft){
-  const n=+box.dataset.ann; let h=""; box._m=annOf(n);
+  const n=+box.dataset.ann; let h="", frame=""; box._m=annOf(n); box._e=new Map();
   box._m.forEach((m,i)=>{ if(m[0]==="h"||m[0]==="u"||!box.querySelector(`[data-f="${m[1]}"]`)||(m[1]>0 && box.dataset.hide)) return;
     let c=annRects(box,m[1],m[2],m[2]+1)[0]; for(let j=m[2]-1;!c && j>=0;j--){ const q=annRects(box,m[1],j,j+1)[0]; if(q) c={x:q.x+q.w,y:q.y}; } if(!c) return; // uno spazio finito a capo non ha misura: vale la lettera prima
     const e=annEm(box,m[1])/100, x=c.x+m[3]*e, y=c.y+m[4]*e;
+    if(m[0]==="E"){ const w=m[5]*e, H=m[6]*e; box._e.set(i,[x,y,w,H]); h+=`<g data-i="${i}">${icoSvg(m[8],x,y,w,H,m[7])}</g>`; if(ann.sel && ann.sel.n===n && ann.sel.i===i && ann.tool==="E") frame=icoFrame(x,y,w,H); return; }
     const pen=m[0]==="p", at=pen?7:8, wi=annW(m,at), st=annS(m[0],m[at+1]);
     const g=pen ? annPen(m[5].map((v,j)=>(j%2?y:x)+v*e),st,wi,typeof m[9]==="string"?m[9]:"") : annShape(m[0],x,y,m[5]*e,m[6]*e);
     h+=`<g data-i="${i}" ${annLook(m[0],st,pen?m[6]:m[7],wi)}>${g}</g>`; });
   let svg=box.querySelector(":scope>.ann-svg"); if(!svg){ svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("class","ann-svg"); svg.setAttribute("aria-hidden","true"); box.appendChild(svg); }
-  svg.innerHTML=`<g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${h}${draft||""}</g>`;
+  svg.innerHTML=`<g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${h}${frame}${draft||""}</g>`;
 }
 function annRefresh(box){ const n=+box.dataset.ann; box.querySelectorAll("[data-f]").forEach(s=>{ const f=+s.dataset.f; s.innerHTML = f>0 && box.dataset.hide ? esc(annField(n,f)) : annText(n,f); }); annPaint(box); annTouch(box); }
 // --- barra degli strumenti
@@ -1800,15 +1822,16 @@ function annStIcon(f,st){ // un pezzetto di tratto vero, così si vede com'è
   const P=[4,16,10,8,17,6,20,13,26,18,32,10,37,6,44,11]; return `<svg viewBox="0 0 48 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g ${annLook("p",st,"currentColor",st==="e"?1:2)}>${annPen(P,st,2,"13689741")}</g></svg>`;
 }
 function annBarHTML(n,wait){
-  const onAns=wait && annOf(n).some(m=>m[1]>0), k=ann.tool, sh=ANN_SHK.has(k), f=annFam(k), ST=ANN_ST[f], noSt=k==="h"||k==="x";
+  const onAns=wait && annOf(n).some(m=>m[1]>0), k=ann.tool, sh=ANN_SHK.has(k), f=annFam(k), ST=ANN_ST[f], noW=k==="h"||k==="x", noSt=noW||k==="E";
   const mine=annMine(), isMine=mine.includes(ann.col), any=!ANN_COL.includes(ann.col) && !isMine, dot=(c,l)=>`<button type="button" class="ann-c" data-ac="${c}" style="--c:${c}" aria-pressed="${ann.col===c}" aria-label="${l}" title="${l}"><i></i></button>`;
   const btn=([t,l,i])=>`<button type="button" class="ann-t" data-at="${t}" aria-pressed="${k===t}" aria-label="${l}" title="${l}">${i}</button>`, shN=ANN_SH.find(x=>x[0]===ann.sh)[1], stN=(ST.find(x=>x[0]===ann.st[f])||ST[0])[1];
   return `<div class="ann-grp" role="group" aria-label="Strumenti">${ANN_TOOLS.slice(0,3).map(btn).join("")}
       <button type="button" class="ann-t ann-more" data-aforme data-cur="${ann.sh}" aria-pressed="${sh}" aria-expanded="${ann.pop==="f"}" aria-label="Forme: ${shN}" title="Forme">${annShIcon(ann.sh)}</button>
+      <button type="button" class="ann-t ann-more" data-aico aria-pressed="${k==="E"}" aria-label="Emoji e simboli" title="Emoji e simboli">${annI('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01" stroke-width="2.4"/>')}</button>
       ${ANN_TOOLS.slice(3).map(btn).join("")}
       <button type="button" class="ann-t" data-aundo ${annUndo(n).length?"":"disabled"} aria-label="Annulla l'ultimo segno" title="Annulla">${annI('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}</button>
       <button type="button" class="ann-t" data-aclear ${annOf(n).length?"":"disabled"} aria-label="Togli tutti i segni" title="Togli tutti i segni">${annI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button></div>
-    <div class="ann-grp ann-ws" role="group" aria-label="Tratto"><button type="button" class="ann-t ann-more ann-stb" data-atratto aria-expanded="${ann.pop==="t"}" aria-label="Tipo di tratto: ${stN}" title="Tipo di tratto" ${noSt?"disabled":""}>${annStIcon(f,ann.st[f])}</button>${[1,2,3,4].map(i=>`<button type="button" class="ann-t" data-aw="${i}" aria-pressed="${ann.w===i}" aria-label="Spessore: ${ANN_WN[i]}" title="${ANN_WN[i]}" ${noSt?"disabled":""}><i style="height:${ANN_W[i]}px"></i></button>`).join("")}</div>
+    <div class="ann-grp ann-ws" role="group" aria-label="Tratto"><button type="button" class="ann-t ann-more ann-stb" data-atratto aria-expanded="${ann.pop==="t"}" aria-label="Tipo di tratto: ${stN}" title="Tipo di tratto" ${noSt?"disabled":""}>${annStIcon(f,ann.st[f])}</button>${[1,2,3,4].map(i=>`<button type="button" class="ann-t" data-aw="${i}" aria-pressed="${ann.w===i}" aria-label="${k==="E"?"Grandezza":"Spessore"}: ${ANN_WN[i]}" title="${ANN_WN[i]}" ${noW?"disabled":""}><i style="height:${ANN_W[i]}px"></i></button>`).join("")}</div>
     <div class="ann-grp ann-cols" role="group" aria-label="Colore">${ANN_COL.map((c,i)=>dot(c,ANN_COLN[i])).join("")}
       <label class="ann-any" style="--c:${any?ann.col:ann.custom}" title="Qualsiasi colore"><i></i><input type="color" data-acustom value="${any?ann.col:ann.custom}" aria-label="Scegli un altro colore"></label></div>
     ${mine.length?`<div class="ann-mine" role="group" aria-label="I miei colori">${mine.map((c,i)=>dot(c,`Mio colore ${i+1}`)).join("")}</div>`:""}
@@ -1827,19 +1850,21 @@ function annBar(bar,box){ // collega una barra al suo riquadro
   draw(); bar._draw=draw;
   bar.onclick=e=>{ if(e.target.dataset.acustom!=null){ ann.col=e.target.value.toLowerCase(); keep(); bar.querySelectorAll(".ann-c").forEach(c=>c.setAttribute("aria-pressed","false")); return; } // riprendere lo stesso colore non fa scattare «change»
     const b=e.target.closest("button"); if(!b) return; const pop=ann.pop; ann.pop=null;
+    if(b.dataset.aico!=null){ if(ann.tool!=="E") ann.back=ann.tool; ann.tool="E"; ann.sel=null; draw(); annTouch(box); annPaint(box); return icoOpen(); }
+    if(b.dataset.at||b.dataset.aforme!=null||b.dataset.aundo!=null||b.dataset.aclear!=null){ if(ann.sel){ ann.sel=null; annPaint(box); } ann.emo=null; if(ann.tool==="E" && b.dataset.at) ann.tool=null; }
     if(b.dataset.aforme!=null){ if(!ANN_SHK.has(ann.tool)){ if(ann.tool && ann.tool!=="x") ann.prev=ann.tool; ann.tool=ann.last=ann.sh; } if(pop!=="f") ann.pop="f"; }
     else if(b.dataset.atratto!=null){ if(pop!=="t") ann.pop="t"; }
     else if(b.dataset.ast!=null){ if(!ann.tool) ann.tool=ann.last="p"; ann.st[annFam(ann.tool)]=b.dataset.ast; keep(); }
     else if(b.dataset.at){ if(ann.tool && ann.tool!=="x") ann.prev=ann.tool; ann.tool=ann.tool===b.dataset.at?null:b.dataset.at; if(ann.tool && ann.tool!=="x") ann.last=ann.tool; if(ANN_SHK.has(ann.tool)){ ann.sh=ann.tool; keep(); } }
-    else if(b.dataset.aw){ ann.w=+b.dataset.aw; keep(); }
+    else if(b.dataset.aw){ ann.w=+b.dataset.aw; keep(); icoChange(box,"w"); }
     else if(b.dataset.aadd!=null){ annMineSet([...annMine(),ann.col]); fresh=true; }
     else if(b.dataset.adel!=null){ annMineSet(annMine().filter(c=>c!==ann.col)); ann.custom=ann.col; }
     else if(b.dataset.acover!=null){ ann.cover=!ann.cover; keep(); if(ann.cover) box.dataset.hide="1"; else delete box.dataset.hide; annRefresh(box); }
-    else if(b.dataset.ac){ ann.col=b.dataset.ac; keep(); }
+    else if(b.dataset.ac){ ann.col=b.dataset.ac; keep(); icoChange(box,"c"); }
     else if(b.dataset.aundo!=null){ const p=annUndo(n).pop(); if(p) annSet(n,p,true); annRefresh(box); }
     else if(b.dataset.aclear!=null){ annSet(n,[]); annRefresh(box); }
     const q=b.dataset.at?`[data-at="${b.dataset.at}"]`:b.dataset.ac?`[data-ac="${b.dataset.ac}"]`:b.dataset.aw?`[data-aw="${b.dataset.aw}"]`:b.dataset.aforme!=null?"[data-aforme]":b.dataset.atratto!=null||b.dataset.ast!=null?"[data-atratto]":null; draw(); annTouch(box); if(fresh){ fresh=false; const m=bar.querySelector(".ann-mine"); if(m) m.scrollLeft=m.scrollWidth; } const at=q&&bar.querySelector(q); if(at) at.focus({preventScroll:true}); };
-  bar.onchange=e=>{ if(e.target.dataset.acustom==null) return; ann.col=ann.custom=e.target.value.toLowerCase(); keep(); draw(); };
+  bar.onchange=e=>{ if(e.target.dataset.acustom==null) return; ann.col=ann.custom=e.target.value.toLowerCase(); keep(); icoChange(box,"c"); draw(); };
 }
 // --- disegno: uno strato trasparente sopra il testo, presente solo con uno strumento acceso
 function annTouch(box){
@@ -1872,7 +1897,8 @@ function annPaintOver(marks,k,f,a,b,col,w){ // un nuovo tratto sostituisce quell
   out.push([k,f,a,b,col,...w]); return out; }
 function annErase(box,C,x,y,edge){ // segni sotto la gomma
   const n=+box.dataset.ann, M=annOf(n), g=annGeo(box), svg=box.querySelector(":scope>.ann-svg"); let hit=-1, bd=16;
-  svg.querySelectorAll("[data-i]").forEach(e=>e.querySelectorAll("*").forEach(s=>{ const bb=s.getBBox(); if(x<bb.x-bd||x>bb.x+bb.width+bd||y<bb.y-bd||y>bb.y+bb.height+bd) return; const len=s.getTotalLength?s.getTotalLength():0; for(let d=0;d<=len;d+=5){ const p=s.getPointAtLength(d), q=Math.hypot(p.x-x,p.y-y); if(q<bd){ bd=q; hit=+e.dataset.i; } } }));
+  (box._e||new Map()).forEach(([a,b,w,h],i)=>{ const q=Math.max(a-x,0,x-a-w)+Math.max(b-y,0,y-b-h); if(q<=4 && 9+q<bd){ bd=9+q; hit=i; } });
+  svg.querySelectorAll("[data-i]").forEach(e=>M[+e.dataset.i][0]!=="E" && e.querySelectorAll("*").forEach(s=>{ const bb=s.getBBox(); if(x<bb.x-bd||x>bb.x+bb.width+bd||y<bb.y-bd||y>bb.y+bb.height+bd) return; const len=s.getTotalLength?s.getTotalLength():0; for(let d=0;d<=len;d+=5){ const p=s.getPointAtLength(d), q=Math.hypot(p.x-x,p.y-y); if(q<bd){ bd=q; hit=+e.dataset.i; } } }));
   if(hit<0){ const c=annNear(C.filter(c=>M.some(m=>(m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3])),x,y); if(c && x>=c.x-8 && x<=c.x+c.w+8 && y>=c.y-6 && y<=c.y+c.h+8) for(let i=M.length-1;i>=0 && hit<0;i--){ const m=M[i]; if((m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3]) hit=i; } }
   if(hit<0 && !edge){ let ba=1e12; svg.querySelectorAll("[data-i]").forEach(e=>{ const i=+e.dataset.i; if(!ANN_SHK.has(M[i][0])||ANN_LINE.has(M[i][0])) return; const b=e.getBBox(), A=b.width*b.height; if(x>=b.x && x<=b.x+b.width && y>=b.y && y<=b.y+b.height && A<ba){ ba=A; hit=i; } }); } // dentro una forma: la più piccola (ma non se questa passata ha già cancellato qualcosa: si voleva quello)
   return hit<0?null:M.filter((_,i)=>i!==hit);
@@ -1890,25 +1916,27 @@ function annBind(box,layer){
       if(ann.tool==="x") ann.tool=ann.prev||ann.last; else { ann.prev=ann.tool||ann.last; ann.tool="x"; } redraw(); return true; }
     ann.tap={n,x,y,t:now,before}; return false; };
   // Pencil e dito: con la Pencil in uso il dito scorre la pagina (e il palmo non lascia segni); senza, segna anche il dito
-  let last="", miss=null; layer.addEventListener("touchstart",e=>{ const pen=[...e.changedTouches].some(x=>x.touchType==="stylus"); if(pen || (ann.drag && ann.drag.type==="pen") || (ann.tool && !ann.pen)) e.preventDefault(); },{passive:false});
+  let last="", miss=null, eat=0; // eat: tocco già usato per lasciare un disegno, non deve anche rispondere
+  layer.addEventListener("touchstart",e=>{ const pen=[...e.changedTouches].some(x=>x.touchType==="stylus"); if(pen || (ann.drag && ann.drag.type==="pen") || (ann.tool && !ann.pen)) e.preventDefault(); },{passive:false});
   layer.onpointerdown=e=>{ last=e.pointerType; miss=null; if(ann.pop){ ann.pop=null; const b=bar(); if(b&&b._draw) b._draw(); } const [x,y]=pos(e);
     if(last==="pen"){ if(!ann.pen){ ann.pen=true; lsSet(ANN_KEY,annPrefs()); handSync(); } if(!ann.tool) ann.tool=ann.last; if(ann.drag) ann.drag.stop(); ann.drag=null; } // un tratto rimasto a metà (Safari a volte non dice che la penna si è alzata) si salva e non blocca i successivi
     else if(last==="touch" && ann.pen)return;
     if(ann.drag && e.isPrimary){ ann.drag=null; annPaint(box); }
     if(!ann.tool || ann.drag || (last==="mouse" && e.button)) return; e.preventDefault(); const C=annChars(box); if(!C.length) return;
+    if(ann.tool==="E" && !(e.buttons&32)){ const D=icoDown(box,C,x,y); if(!D){ eat=Date.now(); redraw(); return; } ann.drag=Object.assign(D,{id:e.pointerId, type:last, box, k:"E", x, y, X:x, Y:y, C, stop:()=>{ if(box.isConnected) end({pointerId:D.id},true); }}); try{ layer.setPointerCapture(e.pointerId); }catch(_){} return; }
     if(ann.tool==="h"||ann.tool==="u"){ const c=annAt(box,C,x,y); if(Math.max(c.x-x,x-c.x-c.w,0)>30 || Math.max(c.y-y,y-c.y-c.h,0)>16){ miss={id:e.pointerId,x:e.clientX,y:e.clientY}; annMsg(box,"Qui non ci sono parole: per scrivere a mano scegli la penna."); return; } }
     try{ layer.setPointerCapture(e.pointerId); }catch(_){}
     const D=ann.drag={id:e.pointerId, type:last, box, x, y, X:x, Y:y, C, c:annAt(box,C,x,y), pts:[x,y], pr:[press(e)], k:e.buttons&32?"x":ann.tool, before:annOf(n), t:Date.now(), stop:()=>{ if(box.isConnected) end({pointerId:D.id},true); }}; // 32 = lato gomma delle altre penne
     if(D.k==="x") wipe(D,x,y); };
   layer.onpointermove=e=>{ const D=ann.drag; if(!D || D.id!==e.pointerId) return; const [x,y]=pos(e), far=Math.hypot(x-D.X,y-D.Y); if(Math.hypot(x-D.x,y-D.y)>6) D.moved=true;
     if(D.k==="x"){ if(far>=4){ const s=Math.ceil(far/10); for(let i=1;i<=s;i++) wipe(D,D.X+(x-D.X)*i/s,D.Y+(y-D.Y)*i/s); D.X=x; D.Y=y; } return; }
-    D.X=x; D.Y=y;
+    D.X=x; D.Y=y; if(D.k==="E") return icoMove(box,D);
     if(D.k==="h"||D.k==="u"){ const B=annNear(D.C,x,y,D.c.f), [a,b]=annSpanOf(n,D.c,B), R=annRects(box,D.c.f,a,b);
       return annPaint(box, R.map(q=>D.k==="h"?`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="${ann.col}" fill-opacity=".45" stroke="none"/>`:`<path d="M${q.x} ${q.y+q.h}h${q.w}" stroke="${ann.col}" stroke-width="${ANN_WU[ann.w]*annEm(box,D.c.f)}"/>`).join("")); }
     if(D.k==="p"){ let all=e.getCoalescedEvents?e.getCoalescedEvents():[]; const z=all[all.length-1]; if(!z || Math.hypot(z.clientX-e.clientX,z.clientY-e.clientY)>3) all=[e]; for(const v of all){ const [a,b]=pos(v), l=D.pts.length; if(Math.hypot(a-D.pts[l-2],b-D.pts[l-1])>=1.2) { D.pts.push(r(a),r(b)); D.pr.push(D.pr[D.pr.length-1]*.6+press(v)*.4); } }
       return annDraft(box,`<g ${look("p")}>${annPen(D.pts,ann.st.p,ann.w,ann.st.p==="b"?digits(D.pr).join(""):"")}</g>`); }
     if(D.moved) annDraft(box,`<g ${look(D.k)}>${ANN_LINE.has(D.k)?annShape(D.k,D.x,D.y,x-D.x,y-D.y):annShape(D.k,Math.min(x,D.x),Math.min(y,D.y),Math.abs(x-D.x),Math.abs(y-D.y))}</g>`); };
-  const end=(e,cancel)=>{ const D=ann.drag; if(!D || D.id!==e.pointerId) return; ann.drag=null; const M=annOf(n), k=D.k, col=ann.col, W=tail(k);
+  const end=(e,cancel)=>{ const D=ann.drag; if(!D || D.id!==e.pointerId) return; ann.drag=null; if(D.k==="E"){ ann.tap=null; if(cancel && D.type!=="pen") return annPaint(box); const m=icoEnd(box,D); if(m) save(m); else { annPaint(box); redraw(); } return; } const M=annOf(n), k=D.k, col=ann.col, W=tail(k);
     if(cancel && !(k==="p" && D.pts.length>8) && !(D.type==="pen" && D.moved && k!=="x")) return annPaint(box); // un tratto interrotto dal sistema si tiene
     if(D.moved || D.wiped || D.type!=="pen" || Date.now()-D.t>180) ann.tap=null; else if(double(D.x,D.y,D.before)) return;
     if(D.type==="pen") redraw();
@@ -1928,10 +1956,10 @@ function annBind(box,layer){
   layer.addEventListener("touchend",e=>{ if(e.cancelable && [...e.changedTouches].some(x=>x.touchType==="stylus")) e.preventDefault(); },{passive:false});
   layer.addEventListener("touchmove",e=>{ if(ann.drag || [...e.touches].some(x=>x.touchType==="stylus")) e.preventDefault(); },{passive:false}); // senza, Scribble di iPadOS può mangiarsi i tratti
   layer.addEventListener("lostpointercapture",e=>end(e,true)); // dopo un pointerup normale non trova più nulla da chiudere
-  let done=0; layer.onclick=e=>{ if(Date.now()-done>500 && (!ann.tool || (ann.pen && last==="touch"))) annPick(box,e); };
+  let done=0; layer.onclick=e=>{ if(Date.now()-eat<1500){ eat=0; return; } if(Date.now()-done>500 && (!ann.tool || (ann.pen && last==="touch"))) annPick(box,e); };
   layer.onpointerup=e=>{ const D=ann.drag, m=miss; miss=null;
     if(!D && m && m.id===e.pointerId && Math.hypot(e.clientX-m.x,e.clientY-m.y)<=6 && annPick(box,e)){ done=Date.now(); return; } // tocco sulla parte bianca di una risposta
-    if(D && D.id===e.pointerId && !D.moved && D.k!=="x" && box.dataset.wait){ ann.drag=null; if(annPick(box,e)){ done=Date.now(); return; } ann.drag=D; }
+    if(D && D.id===e.pointerId && !D.moved && D.k!=="x" && D.k!=="E" && box.dataset.wait){ ann.drag=null; if(annPick(box,e)){ done=Date.now(); return; } ann.drag=D; }
     end(e,false); }; layer.onpointercancel=e=>end(e,true);
 }
 // ================= mano appoggiata =================
@@ -1957,6 +1985,90 @@ function annMount(){
   document.querySelectorAll("#view [data-ann]").forEach(box=>{ const bar=box.parentNode.querySelector(":scope>.ann-bar"); if(bar) annBar(bar,box); annPaint(box); annTouch(box); if(annRO) annRO.observe(box); }); handSync();
 }
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(!ann.drag) annMount(); });
+
+/* ================= EMOJI E SIMBOLI =================
+   I disegni stanno in emoji/dN.js (64 per file) e si scaricano solo quando servono; emoji/indice.js ha le parole per cercarli.
+   Un segno ricorda «N.nome»: per questo i file già usciti non si cambiano (vedi scripts/genera_disegni.py). */
+const ICO_ID=/^\d{1,3}\.[a-z0-9-]{1,70}$/, ICO_KEY="palestra-ocf-disegni", ICO_SIZE=[0,130,210,340,540]; // grandezze pronte, in centesimi di em
+const ICO={got:new Map(), ask:new Map(), idx:null, own:true, rec:[], q:"", g:"", list:[], shown:0};
+try{ const c=JSON.parse(lsGet(ICO_KEY)||"{}"); ICO.own=c.own!==false; if(Array.isArray(c.rec)) ICO.rec=c.rec.filter(x=>typeof x==="string"&&ICO_ID.test(x)).slice(0,40); }catch(e){}
+function icoAdd(k,o){ ICO.got.set(k,o); }
+const icoFold=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function icoIndex(t){ ICO.idx=t.split("\n").map(l=>{ const [n,label,a,b,g,m,c]=l.split("|"); return {n,label,rare:c===""&&!/ studio|^studio/.test(g),w:[icoFold(label).split(" "),a.split(" "),b.split(" ")],g:g.split(" "),m:m===""?null:m+"."+n,c:c===""?null:c+"."+n}; }); }
+window.icoAdd=icoAdd; window.icoIndex=icoIndex; // i file dei disegni li chiamano da fuori
+function icoLoad(f){ // un file della cartella emoji; se la pagina è aperta come file sul computer, si prende dal sito
+  if(ICO.ask.has(f)) return ICO.ask.get(f);
+  const go=base=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=base+f+".js"; s.onload=()=>{ s.remove(); ok(); }; s.onerror=()=>{ s.remove(); no(new Error(f)); }; document.head.appendChild(s); });
+  const p=go("emoji/").catch(e=>location.protocol==="file:"?go("https://popi99999.github.io/palestra-ocf/emoji/"):Promise.reject(e)); ICO.ask.set(f,p); p.catch(()=>setTimeout(()=>ICO.ask.delete(f),5000)); return p; }
+let icoT=0; function icoBody(id){ // [lato, disegno], oppure null finché non è arrivato
+  const i=id.indexOf("."), k=+id.slice(0,i), o=ICO.got.get(k); if(o) return Object.prototype.hasOwnProperty.call(o,id.slice(i+1))?o[id.slice(i+1)]:null;
+  if(!ICO.ask.has("d"+k)) icoLoad("d"+k).then(()=>{ clearTimeout(icoT); icoT=setTimeout(function again(){ if(ann.drag){ icoT=setTimeout(again,300); return; } document.querySelectorAll("#view [data-ann]").forEach(b=>{ if(b._e && b._e.size) annPaint(b); }); },30); }).catch(()=>{});
+  return null; }
+function icoSvg(id,x,y,w,h,col){ const b=icoBody(id); return b ? `<svg x="${annN(x)}" y="${annN(y)}" width="${annN(w)}" height="${annN(h)}" viewBox="0 0 ${b[0]} ${b[0]}" color="${col}" fill="#000" stroke="none">${b[1]}</svg>`
+  : `<rect x="${annN(x)}" y="${annN(y)}" width="${annN(w)}" height="${annN(h)}" rx="6" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".5"/>`; }
+// --- disegno scelto: cornice, angolo per ingrandire, crocetta per toglierlo
+const icoFrame=(x,y,w,h)=>`<g class="ico-frame"><rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" rx="6" stroke="#1565C0" stroke-width="1.5" stroke-dasharray="5 4"/><g stroke="#1565C0" stroke-width="2" fill="#fff"><circle cx="${x+w+5}" cy="${y+h+5}" r="11"/><path d="M${x+w+1} ${y+h+1}l8 8M${x+w+9} ${y+h+4}v5h-5M${x+w+1} ${y+h+6}v-5h5"/></g><g stroke="#C62828" stroke-width="2" fill="#fff"><circle cx="${x+w+5}" cy="${y-5}" r="11"/><path d="M${x+w+1} ${y-9}l8 8m0-8l-8 8"/></g></g>`;
+function icoDown(box,C,x,y){ // cosa fa questo tocco: nuovo disegno, sposta, ingrandisci, togli. null = tocco già usato
+  { const e=$("#ann-toast"); if(e) e.classList.remove("on"); }
+  const n=+box.dataset.ann, E=box._e||new Map(), S=ann.sel && ann.sel.n===n && E.get(ann.sel.i);
+  if(S){ const [a,b,w,h]=S, near=(p,q)=>Math.hypot(x-p,y-q)<20;
+    if(near(a+w+5,b-5) && !near(a+w+5,b+h+5)) return {m:"del", i:ann.sel.i, r:S};
+    if(near(a+w+5,b+h+5)) return {m:"size", i:ann.sel.i, r:S};
+    if(x>=a-6 && x<=a+w+6 && y>=b-6 && y<=b+h+6) return {m:"move", i:ann.sel.i, r:S}; }
+  if(!ann.emo){ let hit=null; E.forEach(([a,b,w,h],i)=>{ if(x>=a-4 && x<=a+w+4 && y>=b-4 && y<=b+h+4) hit=i; }); // l'ultimo messo sta sopra
+    if(hit!=null){ ann.sel={n,i:hit}; annPaint(box); return {m:"move", i:hit, r:E.get(hit)}; }
+    ann.sel=null; ann.tool=ann.back; annPaint(box); return null; } // tocco fuori: finito, torna lo strumento di prima
+  ann.sel=null; return {m:"new"}; }
+function icoRect(box,D){ // riquadro mentre si trascina
+  const dx=D.X-D.x, dy=D.Y-D.y; if(D.m==="new"){ if(!D.moved){ const s=ICO_SIZE[ann.w]*annEm(box,annAt(box,D.C,D.x,D.y).f)/100; return [D.x-s/2,D.y-s/2,s,s]; } const s=Math.max(Math.abs(dx),Math.abs(dy),14); return [dx<0?D.x-s:D.x, dy<0?D.y-s:D.y, s, s]; }
+  const [a,b,w,h]=D.r; if(D.m==="move") return [a+dx,b+dy,w,h]; const s=Math.max(14,w+(dx+dy)/2); return [a,b,s,s*h/w]; }
+function icoMove(box,D){ if(!D.moved || D.m==="del") return; const n=+box.dataset.ann, m=D.m==="new"?null:annOf(n)[D.i], r=icoRect(box,D); annDraft(box, icoSvg(m?m[8]:ann.emo,...r,m?m[7]:ann.col)+icoFrame(...r)); if(m) box.querySelectorAll(`.ann-svg [data-i="${D.i}"],.ann-svg .ico-frame`).forEach(e=>{ if(!e.closest(".ann-draft")) e.style.display="none"; }); }
+function icoMark(box,C,[x,y,w,h],col,id){ const c=annAt(box,C,x+w/2,y+h/2), s=100/annEm(box,c.f), q=v=>Math.round(v*s); return ["E",c.f,c.i,q(x-c.x),q(y-c.y),Math.max(1,q(w)),Math.max(1,q(h)),col,id]; }
+function icoEnd(box,D){ const n=+box.dataset.ann, M=annOf(n).slice();
+  if(D.m==="new"){ M.push(icoMark(box,D.C,icoRect(box,D),ann.col,ann.emo)); ann.sel={n,i:M.length-1}; ann.emo=null; return M; }
+  const m=M[D.i]; if(!m || m[0]!=="E") return null; if(D.m==="del"){ if(D.moved) return null; M.splice(D.i,1); ann.sel=null; return M; }
+  if(!D.moved) return null; M[D.i]=icoMark(box,D.C,icoRect(box,D),m[7],m[8]); return M; }
+function icoChange(box,what){ // colore o grandezza toccati nella barra con un disegno scelto
+  const n=+box.dataset.ann, M=annOf(n).slice(), S=ann.sel, m=S && S.n===n && ann.tool==="E" && M[S.i]; if(!m || m[0]!=="E") return; const k=m.slice();
+  if(what==="c") k[7]=ann.col; else { const s=ICO_SIZE[ann.w]; k[3]+=Math.round((m[5]-s)/2); k[4]+=Math.round((m[6]-s)/2); k[5]=k[6]=s; } M[S.i]=k; annSet(n,M); annPaint(box); }
+// --- pannello: cerca e scegli
+const ICO_G=[["rec","Recenti"],["studio","Studio e soldi"],["faccine","Faccine"],["persone","Persone"],["corpo","Corpo"],["simboli","Simboli"],["oggetti","Oggetti"],["animali","Animali"],["natura","Natura"],["cibo","Cibo"],["edifici","Luoghi"],["mezzi","Mezzi"],["vestiti","Vestiti"],["sport","Sport e giochi"],["azioni","Azioni"],["fantasia","Fantasia"],["armi","Armi"],["bandiere","Bandiere"]];
+const ICO_STOP=new Set("un uno una il lo la le i gli di del della dei delle dello con per da a e o in su che al alla".split(" "));
+function icoFind(q){ // prima chi ha tutte le parole, poi chi ne ha qualcuna; singolare e plurale sono la stessa cosa
+  const W=icoFold(q).split(" ").filter((w,i,a)=>w && (a.length===1 || !ICO_STOP.has(w))), out=[]; if(!W.length) return [];
+  const T=W.map(w=>[w, w.length>3&&/[aeiou]$/.test(w)?w.slice(0,-1):w]);
+  ICO.idx.forEach((r,i)=>{ let tot=0, n=0; for(const [w,st] of T){ let b=0; r.w.forEach((L,k)=>{ const x=[5,4,1.5][k]; for(const v of L) if(v.startsWith(st)){ const d=v.length-st.length, z=v===w?x:d<=(st.length>4?2:1)?x*.8:st.length>2?x*.4:0; if(z>b) b=z; } }); if(b){ tot+=b; n++; } }
+    if(n) out.push([n*100+tot+(r.w[0].length===1?.5:0)+(r.rare?0:.3),i]); });
+  const max=out.reduce((a,x)=>Math.max(a,x[0]),0); return out.filter(x=>x[0]>=(max%100>3?Math.floor(max/100)*100+1:0)||x[0]>100&&W.length>1).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>ICO.idx[x[1]]); }
+const icoPick=r=>ICO.own?r.m||r.c:r.c||r.m;
+function icoSave(){ lsSet(ICO_KEY,JSON.stringify({own:ICO.own,rec:ICO.rec})); }
+function icoClose(){ const p=$("#ico"); if(p) p.remove(); if(ann.tool==="E" && !ann.emo && !document.querySelector(".ann-svg g[data-i]>svg")) ann.tool=ann.back; document.querySelectorAll("#view .ann-bar").forEach(b=>b._draw&&b._draw()); document.querySelectorAll("#view [data-ann]").forEach(annTouch); }
+function icoFit(){ const p=$("#ico"); if(!p) return; const v=window.visualViewport, H=v?v.height:innerHeight, T=v?v.offsetTop:0; p.style.top=(T+8)+"px"; p.style.maxHeight=(H-16)+"px"; } // con la tastiera aperta resta tutto visibile
+if(window.visualViewport) for(const k of ["resize","scroll"]) visualViewport.addEventListener(k,icoFit);
+function icoOpen(){
+  const old=$("#ico"); if(old) old.remove(); const p=document.createElement("div"); p.id="ico"; p.setAttribute("role","dialog"); p.setAttribute("aria-label","Emoji e simboli");
+  p.innerHTML=`<div class="ico-top"><input type="search" id="ico-q" placeholder="Cerca: casa, contratto, soldi…" aria-label="Cerca un simbolo" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="ico-x" aria-label="Chiudi">✕</button></div>
+    <div class="ico-seg" role="group" aria-label="Colore"><button type="button" data-own="1"><i class="ann-dot" style="--c:${ann.col}"></i>Con il mio colore</button><button type="button" data-own="0">Già colorate</button></div>
+    <div class="ico-g" role="group" aria-label="Gruppi"></div><div class="ico-list" aria-live="polite"><p class="ico-none">Carico i simboli…</p></div>`;
+  document.body.appendChild(p); icoFit(); ICO.q=""; if(!ICO.g || (ICO.g==="rec" && !ICO.rec.length)) ICO.g="studio"; if(ICO.rec.length) ICO.g="rec";
+  const list=p.querySelector(".ico-list"), q=p.querySelector("#ico-q");
+  const see=("IntersectionObserver" in window) ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ see.unobserve(e.target); fill(e.target); } }),{root:list,rootMargin:"200px"}) : null;
+  const fill=b=>{ const id=b.dataset.ico, f="d"+id.slice(0,id.indexOf(".")), put=()=>{ const x=icoBody(id); if(x) b.innerHTML=`<svg viewBox="0 0 ${x[0]} ${x[0]}" fill="#000" aria-hidden="true">${x[1]}</svg>`; }; if(ICO.got.has(+f.slice(1))) put(); else icoLoad(f).then(put).catch(()=>{ b.textContent="·"; }); };
+  const more=()=>{ const h=ICO.list.slice(ICO.shown,ICO.shown+160).map(r=>`<button type="button" class="ico-b" data-ico="${r.id}" aria-label="${esc(r.label)}" title="${esc(r.label)}"></button>`).join(""); ICO.shown+=160; if(!h) return; const n=list.children.length; list.insertAdjacentHTML("beforeend",h); [...list.children].slice(n).forEach(b=>see?see.observe(b):fill(b)); };
+  const draw=()=>{ if(!ICO.idx || !p.isConnected) return; p.style.setProperty("--ico",ann.col);
+    p.querySelectorAll("[data-own]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.own==="1")===ICO.own)));
+    const G=ICO_G.filter(([k])=>k==="rec"?ICO.rec.length:ICO.own?k!=="bandiere":!["azioni"].includes(k)); if(!G.some(x=>x[0]===ICO.g)) ICO.g="studio";
+    p.querySelector(".ico-g").innerHTML=G.map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${!ICO.q&&ICO.g===k}">${l}</button>`).join("");
+    let R; if(ICO.q) R=icoFind(ICO.q); else if(ICO.g==="rec"){ const by=new Map(); ICO.idx.forEach(r=>{ if(r.m) by.set(r.m,r); if(r.c) by.set(r.c,r); }); R=null; ICO.list=ICO.rec.filter(id=>by.has(id)).map(id=>({id,label:by.get(id).label})); } else R=ICO.idx.filter(r=>r.g.includes(ICO.g) && (ICO.own?r.m:r.c)).sort((a,b)=>(a.g[0]!==ICO.g)-(b.g[0]!==ICO.g));
+    if(R) ICO.list=R.map(r=>({id:icoPick(r),label:r.label})); ICO.shown=0; if(see) see.disconnect(); list.innerHTML=""; list.scrollTop=0; more(); if(!ICO.list.length) list.innerHTML=`<p class="ico-none">Non trovo niente per «${esc(ICO.q)}». Prova con una parola più semplice.</p>`; };
+  list.onscroll=()=>{ if(list.scrollTop+list.clientHeight>list.scrollHeight-300 && ICO.shown<ICO.list.length) more(); };
+  let t=0; q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ ICO.q=q.value.trim(); draw(); },120); }; q.onkeydown=e=>{ if(e.key==="Enter") q.blur(); e.stopPropagation(); };
+  p.onkeydown=e=>{ e.stopPropagation(); if(e.key==="Escape") icoClose(); };
+  p.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.classList.contains("ico-x")) return icoClose();
+    if(b.dataset.own){ ICO.own=b.dataset.own==="1"; icoSave(); return draw(); } if(b.dataset.g){ ICO.g=b.dataset.g; ICO.q=q.value=""; return draw(); }
+    if(b.dataset.ico){ ann.emo=b.dataset.ico; ann.tool="E"; ICO.rec=[ann.emo,...ICO.rec.filter(x=>x!==ann.emo)].slice(0,40); icoSave(); icoClose(); annMsg(null,"Tocca dove lo vuoi, o trascina per farlo grande quanto vuoi."); } };
+  if(ICO.idx) draw(); else icoLoad("indice").then(draw).catch(()=>{ list.innerHTML='<p class="ico-none">Non riesco a caricare i simboli: controlla la connessione e riprova.</p>'; });
+}
 
 /* ================= HOME ================= */
 function todayPlan(){

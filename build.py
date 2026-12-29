@@ -63,7 +63,7 @@ open('version.txt','w').write(VER+'\n')
 # segni sulle domande (evidenziare, cerchiare, disegnare)
 for tag,part in (('/*__SEGNI_CSS__*/','parts/segni.css'),('/*__SEGNI_JS__*/','parts/segni.js')):
     assert t.count(tag)==1
-    t=t.replace(tag, open(part,encoding='utf-8').read())
+    t=t.replace(tag, open(part,encoding='utf-8').read()+(open('parts/disegni.js',encoding='utf-8').read() if part.endswith('.js') else ''))
 # report Excel (ExcelJS + grafici): modulo separato, incollato nello stesso <script>
 t=t.replace('/*__EXCEL__*/', open('parts/excel.js').read())
 assert '/*__EXCEL__*/' not in t

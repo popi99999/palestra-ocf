@@ -1116,7 +1116,7 @@ async function doSync(){
   return canon(persisted())!==before;
 }
 let syncTimer=null;
-const typingNote=()=>{ if(ann.drag) return true; const a=document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#view")); };
+const typingNote=()=>{ if(ann.drag || document.getElementById("ico")) return true; const a=document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#view")); };
 let renderTm=null, renderWait=false; // un ridisegno rimandato perché si scriveva, si segnava o c'era una finestra aperta: si riprova finché si può
 function safeRender(){
   clearTimeout(renderTm); if(state.view==="session"){ renderWait=false; return; }
