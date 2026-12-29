@@ -32,8 +32,6 @@
 .ann-any i::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .ann-any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .ann-any:focus-within{outline:3px solid var(--ocf-brand-green);border-radius:10px}
-.ann-msg{flex-basis:100%;font-size:13px;color:var(--ocf-ink-soft)}
-.ann-msg.warn{color:var(--ocf-red);font-weight:600}
 .bi-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .bi-acts .btn{min-height:40px;text-transform:none}
 .bi-acts .on{background:#1565c0;color:#fff;border-color:#1565c0}
@@ -94,9 +92,7 @@ body.fine #view :is(summary,td,th,.hint){font-size:calc(17 * var(--f))}
 .ann-ws i{display:block;width:26px;border-radius:9px;background:currentColor}
 @media (max-width:599.98px){.ann-grp+.ann-grp.ann-ws{grid-template-columns:repeat(4,1fr)}}
 /* altezza fissa: la domanda non si sposta mentre si scrive */
-.ann-msg{box-sizing:border-box;flex-basis:100%;height:2.9em;line-height:1.4;overflow:hidden}
 .ann-dito{min-width:190px;justify-content:center}
-@media (max-width:599.98px){.ann-msg{height:4.3em}}
 /* ---------- schermi: niente testo coperto, tagliato o troppo piccolo ---------- */
 /* durante il test: striscia piena sotto contatore e A−/A+, così il testo che scorre non ci finisce dietro */
 body.focus::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(64px + env(safe-area-inset-top,0px));background:#FAFAFA;box-shadow:0 1px 0 var(--ocf-line);z-index:29}
@@ -184,3 +180,21 @@ body.fine .rq-head{overflow-wrap:anywhere;margin-bottom:8px}
 .ex-bars i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:#e08a1e}.ex-bars i.ok{background:#1b5e20}
 .ob-pick--uno{grid-template-columns:1fr!important}.ob-pick--uno button{min-height:64px!important;background:#1b5e20;border-color:#1b5e20;color:#fff}
 @media (max-width:599.98px){.ex-stat{grid-template-columns:1fr 1fr}.ex-bars{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:16px}}
+/* barra dei segni: forme e tipi di tratto si aprono sopra la domanda, senza spostarla */
+.ann-bar{position:relative}
+.ann-more{position:relative}
+.ann-more::after{content:"";position:absolute;right:3px;bottom:3px;border:4px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor;border-radius:1px}
+.ann-grp .ann-stb{width:66px;max-width:none}
+.ann-stb svg{width:46px}
+.ann-pop{position:absolute;z-index:12;left:8px;right:8px;top:calc(100% + 4px);background:#fff;border:1px solid var(--ocf-line);border-radius:14px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45);padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;justify-items:center;max-width:620px}
+.ann-pop--t{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));justify-items:stretch}
+.ann-st{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:62px;border:1.5px solid transparent;border-radius:10px;background:transparent;color:var(--ocf-ink);font:500 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+.ann-st svg{width:64px;height:28px}
+.ann-st[aria-pressed="true"]{border-color:var(--ocf-brand-green);background:var(--ocf-brand-green-soft)}
+.ann-mine{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;flex:1 1 100%;min-width:0;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.ann-mine .ann-c{flex:0 0 38px}
+#ann-toast{position:fixed;z-index:60;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));background:#212121;color:#fff;border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .15s}
+#ann-toast.on{opacity:1}
+@media (max-width:599.98px){.ann-bar .ann-grp{grid-template-columns:repeat(7,minmax(0,1fr))}.ann-bar .ann-grp.ann-ws{grid-template-columns:1.5fr repeat(4,minmax(0,1fr))}.ann-bar .ann-grp.ann-cols{grid-template-columns:repeat(10,minmax(0,1fr))}.ann-grp .ann-stb{width:100%}}
+/* con la Pencil: la mano appoggiata a lungo non deve selezionare il testo */
+html.mano #view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

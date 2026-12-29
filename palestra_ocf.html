@@ -890,8 +890,6 @@ table.mud td.num,table.mud th.num{text-align:right;font-variant-numeric:tabular-
 .ann-any i::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .ann-any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .ann-any:focus-within{outline:3px solid var(--ocf-brand-green);border-radius:10px}
-.ann-msg{flex-basis:100%;font-size:13px;color:var(--ocf-ink-soft)}
-.ann-msg.warn{color:var(--ocf-red);font-weight:600}
 .bi-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .bi-acts .btn{min-height:40px;text-transform:none}
 .bi-acts .on{background:#1565c0;color:#fff;border-color:#1565c0}
@@ -952,9 +950,7 @@ body.fine #view :is(summary,td,th,.hint){font-size:calc(17 * var(--f))}
 .ann-ws i{display:block;width:26px;border-radius:9px;background:currentColor}
 @media (max-width:599.98px){.ann-grp+.ann-grp.ann-ws{grid-template-columns:repeat(4,1fr)}}
 /* altezza fissa: la domanda non si sposta mentre si scrive */
-.ann-msg{box-sizing:border-box;flex-basis:100%;height:2.9em;line-height:1.4;overflow:hidden}
 .ann-dito{min-width:190px;justify-content:center}
-@media (max-width:599.98px){.ann-msg{height:4.3em}}
 /* ---------- schermi: niente testo coperto, tagliato o troppo piccolo ---------- */
 /* durante il test: striscia piena sotto contatore e A−/A+, così il testo che scorre non ci finisce dietro */
 body.focus::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(64px + env(safe-area-inset-top,0px));background:#FAFAFA;box-shadow:0 1px 0 var(--ocf-line);z-index:29}
@@ -1042,6 +1038,24 @@ body.fine .rq-head{overflow-wrap:anywhere;margin-bottom:8px}
 .ex-bars i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:#e08a1e}.ex-bars i.ok{background:#1b5e20}
 .ob-pick--uno{grid-template-columns:1fr!important}.ob-pick--uno button{min-height:64px!important;background:#1b5e20;border-color:#1b5e20;color:#fff}
 @media (max-width:599.98px){.ex-stat{grid-template-columns:1fr 1fr}.ex-bars{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:16px}}
+/* barra dei segni: forme e tipi di tratto si aprono sopra la domanda, senza spostarla */
+.ann-bar{position:relative}
+.ann-more{position:relative}
+.ann-more::after{content:"";position:absolute;right:3px;bottom:3px;border:4px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor;border-radius:1px}
+.ann-grp .ann-stb{width:66px;max-width:none}
+.ann-stb svg{width:46px}
+.ann-pop{position:absolute;z-index:12;left:8px;right:8px;top:calc(100% + 4px);background:#fff;border:1px solid var(--ocf-line);border-radius:14px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45);padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;justify-items:center;max-width:620px}
+.ann-pop--t{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));justify-items:stretch}
+.ann-st{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:62px;border:1.5px solid transparent;border-radius:10px;background:transparent;color:var(--ocf-ink);font:500 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+.ann-st svg{width:64px;height:28px}
+.ann-st[aria-pressed="true"]{border-color:var(--ocf-brand-green);background:var(--ocf-brand-green-soft)}
+.ann-mine{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;flex:1 1 100%;min-width:0;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.ann-mine .ann-c{flex:0 0 38px}
+#ann-toast{position:fixed;z-index:60;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));background:#212121;color:#fff;border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .15s}
+#ann-toast.on{opacity:1}
+@media (max-width:599.98px){.ann-bar .ann-grp{grid-template-columns:repeat(7,minmax(0,1fr))}.ann-bar .ann-grp.ann-ws{grid-template-columns:1.5fr repeat(4,minmax(0,1fr))}.ann-bar .ann-grp.ann-cols{grid-template-columns:repeat(10,minmax(0,1fr))}.ann-grp .ann-stb{width:100%}}
+/* con la Pencil: la mano appoggiata a lungo non deve selezionare il testo */
+html.mano #view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 </style>
 
@@ -1335,7 +1349,7 @@ function recoverLive(){
   if(e){ S.h.push(e); derive(); lsWrite(); }
 }
 // --- aggiornamento automatico: una scheda o un'app rimasta aperta passa da sola alla versione nuova
-const APP_VERSION="20261228-155258";
+const APP_VERSION="20261229-133921";
 // quando esce una versione nuova la pagina si aggiorna da sola: prima si scarica e si controlla che sia davvero quella nuova,
 // poi si ricarica appena non si sta facendo niente, tornando nello stesso punto
 const UPD_KEY="palestra-ocf-upd", BACK_KEY="palestra-ocf-back";
@@ -1637,34 +1651,37 @@ function dialogOpen(){ return !!$("#dlg").innerHTML; }
    È ancorato alle lettere del testo (non ai pixel), così resta al suo posto con altri schermi, altre dimensioni
    del testo e con le risposte mescolate. Campi: 0 = domanda, 1-4 = risposte nell'ordine originale (1 = giusta).
    Testo:  ["h"|"u", campo, inizio, fine, colore]
-   Forme:  ["o"|"r"|"t"|"s"|"a", campo, lettera, dx, dy, larghezza, altezza, colore]   (misure in centesimi di em)
-   Matita: ["p", campo, lettera, dx, dy, [x,y,…], colore]
-   In fondo può esserci lo spessore, 1-4 (assente = 2, medio).
+   Forme:  [una sigla di ANN_SH, campo, lettera, dx, dy, larghezza, altezza, colore]   (misure in centesimi di em)
+   Penna:  ["p", campo, lettera, dx, dy, [x,y,…], colore]
+   In fondo possono esserci lo spessore, 1-4 (assente = 2, medio), il tipo di tratto (ANN_ST) e, per il pennello, la pressione: una cifra 0-9 per punto.
    Salvati in S.n["d:<numero>"] = [ora, testo JSON]: si sincronizzano come le domande salvate. */
 const ANN_MAX=60000; // limite dei segni di una domanda, lo stesso di cleanNotes: oltre, il testo verrebbe tagliato e i segni persi
 const ANN_COL=["#FFD600","#FF6D00","#E53935","#EC407A","#8E24AA","#1E88E5","#00ACC1","#43A047","#212121"];
 const ANN_COLN=["Giallo","Arancione","Rosso","Rosa","Viola","Blu","Azzurro","Verde","Nero"];
 const annI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ANN_TOOLS=[
-  ["h","Evidenzia",annI('<path d="M5 15 15 5l4 4L9 19H5z"/><path d="M3 22h18" stroke-width="3"/>'),"Passa sopra le parole da evidenziare."],
-  ["u","Sottolinea",annI('<path d="M7 4v7a5 5 0 0 0 10 0V4M5 21h14"/>'),"Passa sopra le parole da sottolineare."],
-  ["o","Cerchio",annI('<ellipse cx="12" cy="12" rx="9" ry="7"/>'),"Tocca una parola per cerchiarla, o trascina per disegnare."],
-  ["r","Rettangolo",annI('<rect x="3" y="6" width="18" height="12" rx="1"/>'),"Tocca una parola per riquadrarla, o trascina per disegnare."],
-  ["t","Triangolo",annI('<path d="M12 4 21 20H3z"/>'),"Tocca una parola, o trascina per disegnare."],
-  ["s","Stella",annI('<path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/>'),"Tocca una parola, o trascina per disegnare."],
-  ["a","Freccia",annI('<path d="M4 20 20 4M10 4h10v10"/>'),"Trascina da dove parte a dove punta."],
-  ["p","Matita",annI('<path d="M3 17c3-8 6-8 7-3s4 5 5 0 3-6 6-5"/>'),"Scrivi o disegna a mano libera."],
-  ["x","Gomma",annI('<path d="m8 20-5-5L14 4l6 6-10 10zM8 20h12M9 9l6 6"/>'),"Passa sopra i segni per cancellarli."]];
+  ["h","Evidenzia",annI('<path d="M5 15 15 5l4 4L9 19H5z"/><path d="M3 22h18" stroke-width="3"/>')],
+  ["u","Sottolinea",annI('<path d="M7 4v7a5 5 0 0 0 10 0V4M5 21h14"/>')],
+  ["p","Penna",annI('<path d="M3 17c3-8 6-8 7-3s4 5 5 0 3-6 6-5"/>')],
+  ["x","Gomma",annI('<path d="m8 20-5-5L14 4l6 6-10 10zM8 20h12M9 9l6 6"/>')]];
+// forme: sigla, nome. Quelle aperte non si possono riempire; le linee vanno da dove appoggi a dove alzi
+const ANN_SH=[["o","Cerchio"],["r","Rettangolo"],["n","Rettangolo arrotondato"],["t","Triangolo"],["d","Rombo"],["g","Pentagono"],["e","Esagono"],["s","Stella"],["v","Cuore"],["c","Nuvola"],["m","Fumetto"],["j","Parallelogramma"],["z","Trapezio"],["f","Cubo"],["l","Linea"],["a","Freccia"],["b","Freccia doppia"],["i","Croce"],["y","Spunta"],["k","Più"],["q","Graffa aperta"],["w","Graffa chiusa"]];
+const ANN_SHK=new Set(ANN_SH.map(x=>x[0])), ANN_LINE=new Set(["l","a","b"]), ANN_OPENS=new Set(["l","a","b","i","y","k","q","w"]);
+// tipi di tratto per la penna (p), la sottolineatura (u) e le forme (s)
+const ANN_ST={p:[["","Penna"],["b","Pennello"],["c","Stilografica"],["m","Matita"],["e","Evidenziatore"],["d","Tratteggio"],["t","Puntini"]], u:[["","Continua"],["2","Doppia"],["w","Onda"],["d","Tratteggio"],["t","Puntini"]], s:[["","Continuo"],["f","Riempita"],["d","Tratteggio"],["t","Puntini"]]};
+const ANN_UST={"2":"double",w:"wavy",d:"dashed",t:"dotted"}, ANN_WE=[0,9,15,22,30];
+const annFam=k=>k==="u"?"u":ANN_SHK.has(k)?"s":"p";
+const annS=(k,v)=>ANN_ST[annFam(k)].some(x=>x[0]===v)?v:"";
 const ANN_W=[0,1.4,2.6,4.8,8], ANN_WU=[0,.07,.15,.26,.4], ANN_WN=["","Fine","Medio","Grosso","Molto grosso"]; // spessori: forme e matita in px, sottolineatura in em
 const annW=(m,i)=>[1,2,3,4].includes(m[i])?m[i]:2;
 const ANN_KEY="palestra-ocf-penna";
-const ann={tool:null, col:ANN_COL[0], custom:"#6D4C41", w:2, cover:false, undo:{}, seen:{}, drag:null, open:null, pen:navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)>=700, last:"p", prev:null, tap:null}; // pen: su iPad, o dove si è usata una Pencil, il dito scorre e basta; su iPhone segna il dito
-try{ const c=JSON.parse(lsGet(ANN_KEY)||"{}"); if(/^#[0-9a-f]{6}$/i.test(c.col)) ann.col=c.col; if(/^#[0-9a-f]{6}$/i.test(c.custom)) ann.custom=c.custom; if([1,2,3,4].includes(c.w)) ann.w=c.w; ann.cover=c.cover===true; if(c.pen) ann.pen=true; }catch(e){}
+const ann={tool:null, col:ANN_COL[0], custom:"#6D4C41", w:2, cover:false, undo:{}, seen:{}, drag:null, open:null, pen:navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)>=700, last:"p", prev:null, tap:null, sh:"o", st:{p:"",u:"",s:""}, pop:null}; // pen: su iPad, o dove si è usata una Pencil, il dito scorre e basta; su iPhone segna il dito
+try{ const c=JSON.parse(lsGet(ANN_KEY)||"{}"); if(/^#[0-9a-f]{6}$/i.test(c.col)) ann.col=c.col; if(/^#[0-9a-f]{6}$/i.test(c.custom)) ann.custom=c.custom; if([1,2,3,4].includes(c.w)) ann.w=c.w; ann.cover=c.cover===true; if(ANN_SHK.has(c.sh)) ann.sh=c.sh; for(const f of ["p","u","s"]) if(c.st && ANN_ST[f].some(x=>x[0]===c.st[f])) ann.st[f]=c.st[f]; if(c.pen) ann.pen=true; }catch(e){}
 // i colori aggiunti da te: una nota come le altre, quindi uguali su tutti i dispositivi
-const ANN_MINE="k:colori", ANN_MINE_MAX=20;
+const ANN_MINE="k:colori", ANN_MINE_MAX=300; // 300 colori stanno nei 4000 caratteri di una nota
 function annMine(){ let a=[]; try{ a=JSON.parse(((S.n||{})[ANN_MINE]||[])[1]||"[]"); }catch(e){} return [...new Set((Array.isArray(a)?a:[]).filter(c=>typeof c==="string"&&/^#[0-9a-f]{6}$/.test(c)))].slice(0,ANN_MINE_MAX); }
 function annMineSet(a){ if(!S.n) S.n={}; const old=S.n[ANN_MINE]; S.n[ANN_MINE]=[Math.max(Date.now(),(old?old[0]:0)+1), JSON.stringify(a)]; lsWrite(); if(IN_CLAUDE) artifactSave(); else queueSync(1500); }
-const annPrefs=()=>JSON.stringify({col:ann.col,custom:ann.custom,w:ann.w,cover:ann.cover,pen:ann.pen?1:0});
+const annPrefs=()=>JSON.stringify({col:ann.col,custom:ann.custom,w:ann.w,cover:ann.cover,sh:ann.sh,st:ann.st,pen:ann.pen?1:0});
 const annField=(n,f)=>f===0?Q[n-1][4]:Q[n-1][4+f];
 const _annCache=new Map();
 function annOf(n){ // i dati arrivano anche dal server: si accetta solo ciò che ha la forma giusta
@@ -1674,7 +1691,7 @@ function annOf(n){ // i dati arrivano anche dal server: si accetta solo ciò che
   const v=(Array.isArray(a)?a:[]).filter(m=>{ if(!Array.isArray(m) || ![0,1,2,3,4].includes(m[1])) return false; const len=annField(n,m[1]).length;
     if(!Number.isInteger(m[2]) || m[2]<0 || m[2]>=len) return false;
     if(m[0]==="h"||m[0]==="u") return Number.isInteger(m[3]) && m[3]>m[2] && m[3]<=len && col(m[4]);
-    if(["o","r","t","s","a"].includes(m[0])) return [3,4,5,6].every(i=>num(m[i],2e4)) && col(m[7]);
+    if(ANN_SHK.has(m[0])) return [3,4,5,6].every(i=>num(m[i],2e4)) && col(m[7]);
     return m[0]==="p" && num(m[3],2e4) && num(m[4],2e4) && Array.isArray(m[5]) && m[5].length>=4 && m[5].length%2===0 && m[5].every(x=>num(x,2e4)) && col(m[6]); });
   _annCache.set(n,{raw,v}); return v;
 }
@@ -1696,7 +1713,7 @@ function annText(n,f){
   const t=annField(n,f), M=annOf(n).filter(m=>m[1]===f && (m[0]==="h"||m[0]==="u")); if(!M.length) return esc(t);
   const cut=[...new Set([0,t.length,...M.flatMap(m=>[m[2],m[3]])])].sort((a,b)=>a-b); let h="";
   for(let i=0;i<cut.length-1;i++){ const a=cut[i], b=cut[i+1], on=M.filter(m=>m[2]<=a && m[3]>=b), hi=on.filter(m=>m[0]==="h").pop(), un=on.filter(m=>m[0]==="u").pop(), s=esc(t.slice(a,b));
-    h+= hi||un ? `<span style="${hi?annInk(hi[4]):""}${un?`;text-decoration:underline ${un[4]} ${ANN_WU[annW(un,5)]}em;text-underline-offset:.16em;text-decoration-skip-ink:none`:""}">${s}</span>` : s; }
+    h+= hi||un ? `<span style="${hi?annInk(hi[4]):""}${un?`;text-decoration:underline ${ANN_UST[annS("u",un[6])]||"solid"} ${un[4]} ${ANN_WU[annW(un,5)]}em;text-underline-offset:.16em;text-decoration-skip-ink:none`:""}">${s}</span>` : s; }
   return h;
 }
 const annSpan=(n,f)=>`<span data-f="${f}">${annText(n,f)}</span>`;
@@ -1710,66 +1727,118 @@ function annRange(span,a,b){ // intervallo di lettere dentro un campo già spezz
 function annRects(box,f,a,b){ const s=box.querySelector(`[data-f="${f}"]`), R=s&&annRange(s,a,b); if(!R) return []; const g=annGeo(box);
   return [...R.getClientRects()].filter(r=>r.width>0).map(r=>({x:g.x(r.left), y:g.y(r.top), w:r.width/g.k, h:r.height/g.k})); }
 const annEm=(box,f)=>parseFloat(getComputedStyle(box.querySelector(`[data-f="${f}"]`)).fontSize)||16;
+const ANN_POLY={t:[.5,0,1,1,0,1], d:[.5,0,1,.5,.5,1,0,.5], g:[.5,0,1,.38,.81,1,.19,1,0,.38], e:[.25,0,.75,0,1,.5,.75,1,.25,1,0,.5], j:[.25,0,1,0,.75,1,0,1], z:[.22,0,.78,0,1,1,0,1],
+  s:Array.from({length:20},(_,i)=>{ const q=i>>1, d=q%2?.21:.5, a=-Math.PI/2+q*Math.PI/5; return .5+(i%2?Math.sin(a):Math.cos(a))*d; })};
+const ANN_PATH={ // coordinate da 0 a 1 dentro il riquadro
+  v:"M.5,1C.15,.72 0,.5 0,.28C0,.1 .12,0 .26,0C.37,0 .46,.07 .5,.2C.54,.07 .63,0 .74,0C.88,0 1,.1 1,.28C1,.5 .85,.72 .5,1Z",
+  c:"M.25,.97C.08,.97 0,.84 0,.69C0,.53 .1,.42 .2,.41C.2,.17 .33,.03 .5,.03C.64,.03 .75,.14 .78,.32C.92,.33 1,.46 1,.63C1,.83 .9,.97 .75,.97Z",
+  m:"M.08,0L.92,0Q1,0 1,.1L1,.65Q1,.75 .92,.75L.45,.75L.2,1L.25,.75L.08,.75Q0,.75 0,.65L0,.1Q0,0 .08,0Z",
+  f:"M0,.28L.72,.28L.72,1L0,1ZM0,.28L.28,0L1,0L.72,.28M1,0L1,.72L.72,1", i:"M0,0L1,1M1,0L0,1", y:"M0,.55L.36,1L1,0", k:"M.5,0L.5,1M0,.5L1,.5",
+  q:"M1,0Q.5,0 .5,.15L.5,.38Q.5,.5 0,.5Q.5,.5 .5,.62L.5,.85Q.5,1 1,1", w:"M0,0Q.5,0 .5,.15L.5,.38Q.5,.5 1,.5Q.5,.5 .5,.62L.5,.85Q.5,1 0,1"};
+const annN=v=>Math.round(v*10)/10;
 function annShape(k,x,y,w,h){
   if(k==="o") return `<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${Math.abs(w/2)}" ry="${Math.abs(h/2)}"/>`;
-  if(k==="r") return `<rect x="${x}" y="${y}" width="${Math.abs(w)}" height="${Math.abs(h)}" rx="3"/>`;
-  if(k==="t") return `<path d="M${x+w/2} ${y}L${x+w} ${y+h}H${x}Z"/>`;
-  if(k==="s"){ const P=[]; for(let i=0;i<10;i++){ const r=i%2?.21:.5, a=-Math.PI/2+i*Math.PI/5; P.push(`${x+w/2+Math.cos(a)*r*w} ${y+h/2+Math.sin(a)*r*h}`); } return `<path d="M${P.join("L")}Z"/>`; }
-  const X=x+w, Y=y+h, a=Math.atan2(h,w), q=Math.min(14,Math.hypot(w,h)*.4), p=d=>`${X-Math.cos(a+d)*q} ${Y-Math.sin(a+d)*q}`;
-  return `<path d="M${x} ${y}L${X} ${Y}M${p(.5)}L${X} ${Y}L${p(-.5)}"/>`;
+  if(k==="r"||k==="n") return `<rect x="${x}" y="${y}" width="${Math.abs(w)}" height="${Math.abs(h)}" rx="${k==="r"?3:Math.min(Math.abs(w),Math.abs(h))*.3}"/>`;
+  if(ANN_POLY[k]){ const P=ANN_POLY[k]; let d=""; for(let i=0;i<P.length;i+=2) d+=`${i?"L":"M"}${annN(x+P[i]*w)} ${annN(y+P[i+1]*h)}`; return `<path d="${d}Z"/>`; }
+  if(ANN_PATH[k]) return `<path d="${ANN_PATH[k].replace(/([\d.]+),([\d.]+)/g,(_,a,b)=>`${annN(x+a*w)} ${annN(y+b*h)}`)}"/>`;
+  const X=x+w, Y=y+h, a=Math.atan2(h,w), q=Math.min(14,Math.hypot(w,h)*.4), tip=(X,Y,s)=>{ const p=d=>`${X-s*Math.cos(a+d)*q} ${Y-s*Math.sin(a+d)*q}`; return `M${p(.5)}L${X} ${Y}L${p(-.5)}`; };
+  return `<path d="M${x} ${y}L${X} ${Y}${k==="l"?"":tip(X,Y,1)}${k==="b"?tip(x,y,-1):""}"/>`;
+}
+// aspetto di un segno: colore, spessore e tipo di tratto
+function annLook(k,st,col,wi){
+  let w=ANN_W[wi], x="";
+  if(k==="p"){ if(st==="b") return `fill="${col}" stroke="none"`; if(st==="c") return `fill="${col}" stroke="${col}" stroke-width="${annN(w*.3)}"`;
+    if(st==="e"){ w=ANN_WE[wi]; x=' stroke-opacity=".38"'; } if(st==="m"){ w=annN(w*.75); x=' stroke-opacity=".6"'; } }
+  if(st==="d") x=` stroke-dasharray="${annN(w*2.6+2)} ${annN(w*2.2+2)}"`; if(st==="t") x=` stroke-dasharray="0.1 ${annN(w*1.9+1)}"`; if(st==="f" && !ANN_OPENS.has(k)) x=` fill="${col}" fill-opacity=".22"`;
+  return `stroke="${col}" stroke-width="${w}"${x}`;
+}
+function annFine(P){ // punti fitti lungo la curva: [x, y, posizione fra i punti di partenza]
+  const n=P.length/2, out=[[P[0],P[1],0]], at=(i,j)=>[(P[i*2]+P[j*2])/2,(P[i*2+1]+P[j*2+1])/2]; let a=[P[0],P[1]];
+  const line=(b,t0,t1)=>{ const s=Math.min(10,Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6))); for(let k=1;k<=s;k++) out.push([a[0]+(b[0]-a[0])*k/s,a[1]+(b[1]-a[1])*k/s,t0+(t1-t0)*k/s]); a=b; };
+  for(let i=1;i<n-1;i++){ const c=[P[i*2],P[i*2+1]], b=i===n-2?[P[n*2-2],P[n*2-1]]:at(i,i+1), t0=out[out.length-1][2], t1=i===n-2?n-1:i+.5, s=Math.min(10,Math.max(2,Math.ceil((Math.hypot(c[0]-a[0],c[1]-a[1])+Math.hypot(b[0]-c[0],b[1]-c[1]))/6)));
+    for(let k=1;k<=s;k++){ const u=k/s, v=1-u; out.push([v*v*a[0]+2*u*v*c[0]+u*u*b[0], v*v*a[1]+2*u*v*c[1]+u*u*b[1], t0+(t1-t0)*u]); } a=b; }
+  if(n<3) line([P[n*2-2],P[n*2-1]],0,n-1);
+  return out;
+}
+function annPen(P,st,wi,pr){ // tratto a mano: linea semplice, pennello (più premi, più è largo) o stilografica (larga in diagonale, fine nell'altra)
+  if(st!=="b" && st!=="c") return annCurve(P);
+  const F=annFine(P), N=annN; let d="";
+  if(st==="c"){ const v=ANN_W[wi]*.75, X=v*Math.SQRT1_2, Y=-X; // tutti i pezzi girano nello stesso verso, se no dove si sovrappongono resterebbe un buco
+    for(let i=1;i<F.length;i++){ const [ax,ay]=F[i-1],[bx,by]=F[i], s=(bx-ax)*Y-(by-ay)*X<0?-1:1, x=X*s, y=Y*s; d+=`M${N(ax+x)} ${N(ay+y)}L${N(bx+x)} ${N(by+y)}L${N(bx-x)} ${N(by-y)}L${N(ax-x)} ${N(ay-y)}Z`; }
+    return `<path d="${d}"/>`; }
+  const R=t=>{ const i=Math.floor(t), q=j=>+((pr||"")[j]||4), v=q(i)+(q(Math.min(i+1,P.length/2-1))-q(i))*(t-i); return Math.max(.5,ANN_W[wi]*(.22+v*.13)); };
+  F.forEach(([x,y,t],i)=>{ const q=R(t); d+=`M${N(x-q)} ${N(y)}a${N(q)} ${N(q)} 0 1 0 ${N(2*q)} 0a${N(q)} ${N(q)} 0 1 0 ${N(-2*q)} 0Z`; if(!i) return;
+    const [ax,ay,at]=F[i-1], l=Math.hypot(x-ax,y-ay); if(l<.1) return; const r0=R(at), nx=-(y-ay)/l, ny=(x-ax)/l; d+=`M${N(ax+nx*r0)} ${N(ay+ny*r0)}L${N(x+nx*q)} ${N(y+ny*q)}L${N(x-nx*q)} ${N(y-ny*q)}L${N(ax-nx*r0)} ${N(ay-ny*r0)}Z`; });
+  return `<path d="${d}"/>`;
 }
 function annCurve(P){ // punti [x,y,…] uniti da curve, così la scrittura non è spezzata
   if(P.length<6) return `<path d="M${P[0]} ${P[1]}L${P[P.length-2]} ${P[P.length-1]}"/>`; let d=`M${P[0]} ${P[1]}`;
   for(let i=2;i<P.length-2;i+=2) d+=`Q${P[i]} ${P[i+1]} ${(P[i]+P[i+2])/2} ${(P[i+1]+P[i+3])/2}`; return `<path d="${d}L${P[P.length-2]} ${P[P.length-1]}"/>`; }
-function annThin(P,tol){ // toglie i punti che non cambiano la forma (Douglas-Peucker): meno spazio, stesso disegno
+function annKeep(P,tol){ // toglie i punti che non cambiano la forma (Douglas-Peucker): meno spazio, stesso disegno
   const n=P.length/2, keep=new Uint8Array(n), st=[[0,n-1]]; keep[0]=keep[n-1]=1;
   while(st.length){ const [a,b]=st.pop(), ax=P[a*2], ay=P[a*2+1], dx=P[b*2]-ax, dy=P[b*2+1]-ay, L2=dx*dx+dy*dy; let m=-1, md=tol;
     for(let i=a+1;i<b;i++){ const px=P[i*2]-ax, py=P[i*2+1]-ay, u=L2?Math.max(0,Math.min(1,(px*dx+py*dy)/L2)):0, q=Math.hypot(px-u*dx,py-u*dy); if(q>md){ md=q; m=i; } }
     if(m>0){ keep[m]=1; st.push([a,m],[m,b]); } }
-  return P.filter((_,i)=>keep[i>>1]); }
+  return keep; }
 function annPaint(box, draft){
   const n=+box.dataset.ann; let h=""; box._m=annOf(n);
   box._m.forEach((m,i)=>{ if(m[0]==="h"||m[0]==="u"||!box.querySelector(`[data-f="${m[1]}"]`)||(m[1]>0 && box.dataset.hide)) return;
     let c=annRects(box,m[1],m[2],m[2]+1)[0]; for(let j=m[2]-1;!c && j>=0;j--){ const q=annRects(box,m[1],j,j+1)[0]; if(q) c={x:q.x+q.w,y:q.y}; } if(!c) return; // uno spazio finito a capo non ha misura: vale la lettera prima
     const e=annEm(box,m[1])/100, x=c.x+m[3]*e, y=c.y+m[4]*e;
-    const g=m[0]==="p" ? annCurve(m[5].map((v,j)=>(j%2?y:x)+v*e)) : annShape(m[0],x,y,m[5]*e,m[6]*e);
-    h+=`<g data-i="${i}" stroke="${m[0]==="p"?m[6]:m[7]}" stroke-width="${ANN_W[annW(m,m[0]==="p"?7:8)]}">${g}</g>`; });
+    const pen=m[0]==="p", at=pen?7:8, wi=annW(m,at), st=annS(m[0],m[at+1]);
+    const g=pen ? annPen(m[5].map((v,j)=>(j%2?y:x)+v*e),st,wi,typeof m[9]==="string"?m[9]:"") : annShape(m[0],x,y,m[5]*e,m[6]*e);
+    h+=`<g data-i="${i}" ${annLook(m[0],st,pen?m[6]:m[7],wi)}>${g}</g>`; });
   let svg=box.querySelector(":scope>.ann-svg"); if(!svg){ svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("class","ann-svg"); svg.setAttribute("aria-hidden","true"); box.appendChild(svg); }
   svg.innerHTML=`<g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${h}${draft||""}</g>`;
 }
 function annRefresh(box){ const n=+box.dataset.ann; box.querySelectorAll("[data-f]").forEach(s=>{ const f=+s.dataset.f; s.innerHTML = f>0 && box.dataset.hide ? esc(annField(n,f)) : annText(n,f); }); annPaint(box); annTouch(box); }
 // --- barra degli strumenti
+const annShIcon=k=>annI(["q","w"].includes(k)?annShape(k,8,3,8,18):annShape(k,3,5,18,14));
+function annStIcon(f,st){ // un pezzetto di tratto vero, così si vede com'è
+  if(f==="s") return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g ${annLook("r",st,"currentColor",2)}>${annShape("r",3,5,18,14)}</g></svg>`;
+  if(f==="u") return `<svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${st==="2"?'<path d="M4 9H44M4 15H44"/>':st==="w"?'<path d="M4 12q5-7 10 0t10 0t10 0t10 0"/>':`<g ${annLook("u",st,"currentColor",2)}><path d="M4 12H44"/></g>`}</svg>`;
+  const P=[4,16,10,8,17,6,20,13,26,18,32,10,37,6,44,11]; return `<svg viewBox="0 0 48 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g ${annLook("p",st,"currentColor",st==="e"?1:2)}>${annPen(P,st,2,"13689741")}</g></svg>`;
+}
 function annBarHTML(n,wait){
-  const onAns=wait && annOf(n).some(m=>m[1]>0);
-  const mine=annMine(), isMine=mine.includes(ann.col), any=!ANN_COL.includes(ann.col) && !isMine, t=ANN_TOOLS.find(x=>x[0]===ann.tool);
-  return `<div class="ann-grp" role="group" aria-label="Strumenti">${ANN_TOOLS.map(([k,l,i])=>`<button type="button" class="ann-t" data-at="${k}" aria-pressed="${ann.tool===k}" aria-label="${l}" title="${l}">${i}</button>`).join("")}
+  const onAns=wait && annOf(n).some(m=>m[1]>0), k=ann.tool, sh=ANN_SHK.has(k), f=annFam(k), ST=ANN_ST[f], noSt=k==="h"||k==="x";
+  const mine=annMine(), isMine=mine.includes(ann.col), any=!ANN_COL.includes(ann.col) && !isMine, dot=(c,l)=>`<button type="button" class="ann-c" data-ac="${c}" style="--c:${c}" aria-pressed="${ann.col===c}" aria-label="${l}" title="${l}"><i></i></button>`;
+  const btn=([t,l,i])=>`<button type="button" class="ann-t" data-at="${t}" aria-pressed="${k===t}" aria-label="${l}" title="${l}">${i}</button>`, shN=ANN_SH.find(x=>x[0]===ann.sh)[1], stN=(ST.find(x=>x[0]===ann.st[f])||ST[0])[1];
+  return `<div class="ann-grp" role="group" aria-label="Strumenti">${ANN_TOOLS.slice(0,3).map(btn).join("")}
+      <button type="button" class="ann-t ann-more" data-aforme data-cur="${ann.sh}" aria-pressed="${sh}" aria-expanded="${ann.pop==="f"}" aria-label="Forme: ${shN}" title="Forme">${annShIcon(ann.sh)}</button>
+      ${ANN_TOOLS.slice(3).map(btn).join("")}
       <button type="button" class="ann-t" data-aundo ${annUndo(n).length?"":"disabled"} aria-label="Annulla l'ultimo segno" title="Annulla">${annI('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}</button>
       <button type="button" class="ann-t" data-aclear ${annOf(n).length?"":"disabled"} aria-label="Togli tutti i segni" title="Togli tutti i segni">${annI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button></div>
-    <div class="ann-grp" role="group" aria-label="Colore">${ANN_COL.map((c,i)=>`<button type="button" class="ann-c" data-ac="${c}" style="--c:${c}" aria-pressed="${ann.col===c}" aria-label="${ANN_COLN[i]}" title="${ANN_COLN[i]}"><i></i></button>`).join("")}${mine.map((c,i)=>`<button type="button" class="ann-c" data-ac="${c}" style="--c:${c}" aria-pressed="${ann.col===c}" aria-label="Mio colore ${i+1}" title="Mio colore ${i+1}"><i></i></button>`).join("")}
+    <div class="ann-grp ann-ws" role="group" aria-label="Tratto"><button type="button" class="ann-t ann-more ann-stb" data-atratto aria-expanded="${ann.pop==="t"}" aria-label="Tipo di tratto: ${stN}" title="Tipo di tratto" ${noSt?"disabled":""}>${annStIcon(f,ann.st[f])}</button>${[1,2,3,4].map(i=>`<button type="button" class="ann-t" data-aw="${i}" aria-pressed="${ann.w===i}" aria-label="Spessore: ${ANN_WN[i]}" title="${ANN_WN[i]}" ${noSt?"disabled":""}><i style="height:${ANN_W[i]}px"></i></button>`).join("")}</div>
+    <div class="ann-grp ann-cols" role="group" aria-label="Colore">${ANN_COL.map((c,i)=>dot(c,ANN_COLN[i])).join("")}
       <label class="ann-any" style="--c:${any?ann.col:ann.custom}" title="Qualsiasi colore"><i></i><input type="color" data-acustom value="${any?ann.col:ann.custom}" aria-label="Scegli un altro colore"></label></div>
-    <div class="ann-grp ann-ws" role="group" aria-label="Spessore del tratto">${[1,2,3,4].map(i=>`<button type="button" class="ann-t" data-aw="${i}" aria-pressed="${ann.w===i}" aria-label="Tratto: ${ANN_WN[i]}" title="${ANN_WN[i]}" ${ann.tool==="h"||ann.tool==="x"?"disabled":""}><i style="height:${ANN_W[i]}px"></i></button>`).join("")}</div>
+    ${mine.length?`<div class="ann-mine" role="group" aria-label="I miei colori">${mine.map((c,i)=>dot(c,`Mio colore ${i+1}`)).join("")}</div>`:""}
     ${any?`<button type="button" class="btn btn-filled btn-sm ann-dito" data-aadd ${mine.length>=ANN_MINE_MAX?"disabled":""}><i class="ann-dot" style="--c:${ann.col}"></i>${mine.length>=ANN_MINE_MAX?`Hai già ${ANN_MINE_MAX} colori: togline uno`:"Salva questo colore"}</button>`:isMine?`<button type="button" class="btn btn-outlined btn-sm ann-dito" data-adel><i class="ann-dot" style="--c:${ann.col}"></i>Togli dai miei colori</button>`:""}
     ${wait||state.view==="session"?`<button type="button" class="btn btn-outlined btn-sm ann-dito" data-acover ${wait&&(onAns||ann.cover)?"":"disabled"}>${ann.cover?"Mostra i segni sulle risposte":"Nascondi i segni sulle risposte"}</button>`:""}
-    <span class="ann-msg" aria-live="polite">${t?`<b>${t[1]}.</b> ${t[3]} ${ann.pen?(ann.tool==="x"?"Il dito scorre. Due tocchi rapidi con la punta: penna.":"Il dito scorre. Due tocchi rapidi con la punta: gomma."):"Ritocca lo strumento per spegnerlo."}`:"Scegli uno strumento per segnare la domanda. I segni si salvano da soli."}</span>`;
+    ${ann.pop==="f"?`<div class="ann-pop" role="group" aria-label="Forme">${ANN_SH.map(([t,l])=>`<button type="button" class="ann-t" data-at="${t}" aria-pressed="${k===t}" aria-label="${l}" title="${l}">${annShIcon(t)}</button>`).join("")}</div>`:""}
+    ${ann.pop==="t"&&!noSt?`<div class="ann-pop ann-pop--t" role="group" aria-label="Tipo di tratto">${ST.map(([t,l])=>`<button type="button" class="ann-st" data-ast="${t}" aria-pressed="${ann.st[f]===t}">${annStIcon(f,t)}<span>${l}</span></button>`).join("")}</div>`:""}`;
 }
-function annMsg(box,t){ const e=box.parentNode.querySelector(".ann-msg"); if(e){ e.textContent=t; e.classList.add("warn"); } }
+let annToastT=null; function annMsg(box,t){ // avviso breve in basso: compare solo quando serve e non sposta niente
+  let e=$("#ann-toast"); if(!e){ e=document.createElement("div"); e.id="ann-toast"; e.setAttribute("role","status"); document.body.appendChild(e); } e.textContent=t; e.classList.add("on"); clearTimeout(annToastT); annToastT=setTimeout(()=>e.classList.remove("on"),3500); }
 function annBar(bar,box){ // collega una barra al suo riquadro
-  let was=""; const n=+box.dataset.ann, draw=()=>{ const h=annBarHTML(n,!!box.dataset.wait); if(h===was && !bar.querySelector(".warn")) return;
+  let was="", fresh=false; const n=+box.dataset.ann, draw=()=>{ const h=annBarHTML(n,!!box.dataset.wait); if(h===was) return; const mx=(bar.querySelector(".ann-mine")||{}).scrollLeft||0;
     // la domanda non deve mai spostarsi sotto la penna: la barra ha altezza fissa e, se cambia lo stesso, si compensa scorrendo
-    if(!was){ bar.innerHTML=was=h; return; } // appena creata: non c'è niente da compensare, se no la pagina salterebbe a ogni risposta
-    const y=box.getBoundingClientRect().top; bar.innerHTML=was=h; const d=box.getBoundingClientRect().top-y; if(Math.abs(d)>.5) window.scrollBy(0,d); }, keep=()=>lsSet(ANN_KEY,annPrefs());
+    if(!was){ bar.innerHTML=was=h; const on=bar.querySelector('.ann-mine [aria-pressed="true"]'); if(on) on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60; return; } // appena creata: non c'è niente da compensare, se no la pagina salterebbe a ogni risposta
+    const y=box.getBoundingClientRect().top; bar.innerHTML=was=h; if(mx) bar.querySelectorAll(".ann-mine").forEach(m=>m.scrollLeft=mx); const d=box.getBoundingClientRect().top-y; if(Math.abs(d)>.5) window.scrollBy(0,d); }, keep=()=>lsSet(ANN_KEY,annPrefs());
   draw(); bar._draw=draw;
   bar.onclick=e=>{ if(e.target.dataset.acustom!=null){ ann.col=e.target.value.toLowerCase(); keep(); bar.querySelectorAll(".ann-c").forEach(c=>c.setAttribute("aria-pressed","false")); return; } // riprendere lo stesso colore non fa scattare «change»
-    const b=e.target.closest("button"); if(!b) return;
-    if(b.dataset.at){ if(ann.tool && ann.tool!=="x") ann.prev=ann.tool; ann.tool=ann.tool===b.dataset.at?null:b.dataset.at; if(ann.tool && ann.tool!=="x") ann.last=ann.tool; }
+    const b=e.target.closest("button"); if(!b) return; const pop=ann.pop; ann.pop=null;
+    if(b.dataset.aforme!=null){ if(!ANN_SHK.has(ann.tool)){ if(ann.tool && ann.tool!=="x") ann.prev=ann.tool; ann.tool=ann.last=ann.sh; } if(pop!=="f") ann.pop="f"; }
+    else if(b.dataset.atratto!=null){ if(pop!=="t") ann.pop="t"; }
+    else if(b.dataset.ast!=null){ if(!ann.tool) ann.tool=ann.last="p"; ann.st[annFam(ann.tool)]=b.dataset.ast; keep(); }
+    else if(b.dataset.at){ if(ann.tool && ann.tool!=="x") ann.prev=ann.tool; ann.tool=ann.tool===b.dataset.at?null:b.dataset.at; if(ann.tool && ann.tool!=="x") ann.last=ann.tool; if(ANN_SHK.has(ann.tool)){ ann.sh=ann.tool; keep(); } }
     else if(b.dataset.aw){ ann.w=+b.dataset.aw; keep(); }
-    else if(b.dataset.aadd!=null) annMineSet([...annMine(),ann.col]);
+    else if(b.dataset.aadd!=null){ annMineSet([...annMine(),ann.col]); fresh=true; }
     else if(b.dataset.adel!=null){ annMineSet(annMine().filter(c=>c!==ann.col)); ann.custom=ann.col; }
     else if(b.dataset.acover!=null){ ann.cover=!ann.cover; keep(); if(ann.cover) box.dataset.hide="1"; else delete box.dataset.hide; annRefresh(box); }
     else if(b.dataset.ac){ ann.col=b.dataset.ac; keep(); }
     else if(b.dataset.aundo!=null){ const p=annUndo(n).pop(); if(p) annSet(n,p,true); annRefresh(box); }
     else if(b.dataset.aclear!=null){ annSet(n,[]); annRefresh(box); }
-    const q=b.dataset.at?`[data-at="${b.dataset.at}"]`:b.dataset.ac?`[data-ac="${b.dataset.ac}"]`:b.dataset.aw?`[data-aw="${b.dataset.aw}"]`:null; draw(); annTouch(box); if(q) bar.querySelector(q).focus({preventScroll:true}); };
+    const q=b.dataset.at?`[data-at="${b.dataset.at}"]`:b.dataset.ac?`[data-ac="${b.dataset.ac}"]`:b.dataset.aw?`[data-aw="${b.dataset.aw}"]`:b.dataset.aforme!=null?"[data-aforme]":b.dataset.atratto!=null||b.dataset.ast!=null?"[data-atratto]":null; draw(); annTouch(box); if(fresh){ fresh=false; const m=bar.querySelector(".ann-mine"); if(m) m.scrollLeft=m.scrollWidth; } const at=q&&bar.querySelector(q); if(at) at.focus({preventScroll:true}); };
   bar.onchange=e=>{ if(e.target.dataset.acustom==null) return; ann.col=ann.custom=e.target.value.toLowerCase(); keep(); draw(); };
 }
 // --- disegno: uno strato trasparente sopra il testo, presente solo con uno strumento acceso
@@ -1805,13 +1874,13 @@ function annErase(box,C,x,y,edge){ // segni sotto la gomma
   const n=+box.dataset.ann, M=annOf(n), g=annGeo(box), svg=box.querySelector(":scope>.ann-svg"); let hit=-1, bd=16;
   svg.querySelectorAll("[data-i]").forEach(e=>e.querySelectorAll("*").forEach(s=>{ const bb=s.getBBox(); if(x<bb.x-bd||x>bb.x+bb.width+bd||y<bb.y-bd||y>bb.y+bb.height+bd) return; const len=s.getTotalLength?s.getTotalLength():0; for(let d=0;d<=len;d+=5){ const p=s.getPointAtLength(d), q=Math.hypot(p.x-x,p.y-y); if(q<bd){ bd=q; hit=+e.dataset.i; } } }));
   if(hit<0){ const c=annNear(C.filter(c=>M.some(m=>(m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3])),x,y); if(c && x>=c.x-8 && x<=c.x+c.w+8 && y>=c.y-6 && y<=c.y+c.h+8) for(let i=M.length-1;i>=0 && hit<0;i--){ const m=M[i]; if((m[0]==="h"||m[0]==="u") && m[1]===c.f && c.i>=m[2] && c.i<m[3]) hit=i; } }
-  if(hit<0 && !edge){ let ba=1e12; svg.querySelectorAll("[data-i]").forEach(e=>{ const i=+e.dataset.i; if(!["o","r","t","s"].includes(M[i][0])) return; const b=e.getBBox(), A=b.width*b.height; if(x>=b.x && x<=b.x+b.width && y>=b.y && y<=b.y+b.height && A<ba){ ba=A; hit=i; } }); } // dentro una forma: la più piccola (ma non se questa passata ha già cancellato qualcosa: si voleva quello)
+  if(hit<0 && !edge){ let ba=1e12; svg.querySelectorAll("[data-i]").forEach(e=>{ const i=+e.dataset.i; if(!ANN_SHK.has(M[i][0])||ANN_LINE.has(M[i][0])) return; const b=e.getBBox(), A=b.width*b.height; if(x>=b.x && x<=b.x+b.width && y>=b.y && y<=b.y+b.height && A<ba){ ba=A; hit=i; } }); } // dentro una forma: la più piccola (ma non se questa passata ha già cancellato qualcosa: si voleva quello)
   return hit<0?null:M.filter((_,i)=>i!==hit);
 }
 function annPick(box,e){ // un tocco fermo su una risposta ancora da dare la sceglie, anche con uno strumento acceso
   if(!box.dataset.wait || !box.isConnected) return false; const o=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest("[data-o]")).find(x=>x&&box.contains(x)); if(!o) return false; o.click(); return true; }
 function annBind(box,layer){
-  const n=+box.dataset.ann, pos=e=>{ const g=annGeo(box); return [g.x(e.clientX),g.y(e.clientY)]; }, r=v=>Math.round(v*10)/10, bar=()=>box.parentNode.querySelector(":scope>.ann-bar");
+  const n=+box.dataset.ann, pos=e=>{ const g=annGeo(box); return [g.x(e.clientX),g.y(e.clientY)]; }, r=annN, press=e=>e.pointerType==="pen"&&e.pressure>0?e.pressure:.45, look=k=>annLook(k,ann.st[annFam(k)],ann.col,ann.w), tail=k=>{ const st=ann.st[annFam(k)]; return st?[ann.w,st]:ann.w===2?[]:[ann.w]; }, digits=a=>a.map(v=>Math.min(9,Math.round(Math.sqrt(Math.max(0,v))*9.5))), bar=()=>box.parentNode.querySelector(":scope>.ann-bar");
   const redraw=()=>{ const b=bar(); if(b&&b._draw) b._draw(); annTouch(box); };
   const save=marks=>{ const ok=annSet(n,marks); annRefresh(box); redraw(); if(!ok) annMsg(box,"Questa domanda ha già troppi segni: togline qualcuno per aggiungerne altri."); return ok; };
   const wipe=(D,x,y)=>{ if(box._m!==annOf(n)) annRefresh(box); const m=annErase(box,D.C,x,y,D.wiped); if(!m) return; if(!D.wiped){ D.wiped=true; annUndo(n).push(annOf(n)); } annSet(n,m,true); annRefresh(box); D.C=annChars(box); };
@@ -1822,38 +1891,41 @@ function annBind(box,layer){
     ann.tap={n,x,y,t:now,before}; return false; };
   // Pencil e dito: con la Pencil in uso il dito scorre la pagina (e il palmo non lascia segni); senza, segna anche il dito
   let last="", miss=null; layer.addEventListener("touchstart",e=>{ const pen=[...e.changedTouches].some(x=>x.touchType==="stylus"); if(pen || (ann.drag && ann.drag.type==="pen") || (ann.tool && !ann.pen)) e.preventDefault(); },{passive:false});
-  layer.onpointerdown=e=>{ last=e.pointerType; miss=null; const [x,y]=pos(e);
-    if(last==="pen"){ if(!ann.pen){ ann.pen=true; lsSet(ANN_KEY,annPrefs()); } if(!ann.tool) ann.tool=ann.last; ann.drag=null; } // un tratto rimasto a metà non deve bloccare i successivi
+  layer.onpointerdown=e=>{ last=e.pointerType; miss=null; if(ann.pop){ ann.pop=null; const b=bar(); if(b&&b._draw) b._draw(); } const [x,y]=pos(e);
+    if(last==="pen"){ if(!ann.pen){ ann.pen=true; lsSet(ANN_KEY,annPrefs()); handSync(); } if(!ann.tool) ann.tool=ann.last; if(ann.drag) ann.drag.stop(); ann.drag=null; } // un tratto rimasto a metà (Safari a volte non dice che la penna si è alzata) si salva e non blocca i successivi
     else if(last==="touch" && ann.pen)return;
     if(ann.drag && e.isPrimary){ ann.drag=null; annPaint(box); }
     if(!ann.tool || ann.drag || (last==="mouse" && e.button)) return; e.preventDefault(); const C=annChars(box); if(!C.length) return;
-    if(ann.tool==="h"||ann.tool==="u"){ const c=annAt(box,C,x,y); if(Math.max(c.x-x,x-c.x-c.w,0)>30 || Math.max(c.y-y,y-c.y-c.h,0)>16){ miss={id:e.pointerId,x:e.clientX,y:e.clientY}; annMsg(box,"Qui non ci sono parole: per scrivere a mano scegli la matita."); return; } }
+    if(ann.tool==="h"||ann.tool==="u"){ const c=annAt(box,C,x,y); if(Math.max(c.x-x,x-c.x-c.w,0)>30 || Math.max(c.y-y,y-c.y-c.h,0)>16){ miss={id:e.pointerId,x:e.clientX,y:e.clientY}; annMsg(box,"Qui non ci sono parole: per scrivere a mano scegli la penna."); return; } }
     try{ layer.setPointerCapture(e.pointerId); }catch(_){}
-    const D=ann.drag={id:e.pointerId, type:last, box, x, y, X:x, Y:y, C, c:annAt(box,C,x,y), pts:[x,y], k:e.buttons&32?"x":ann.tool, before:annOf(n), t:Date.now()}; // 32 = lato gomma delle altre penne
+    const D=ann.drag={id:e.pointerId, type:last, box, x, y, X:x, Y:y, C, c:annAt(box,C,x,y), pts:[x,y], pr:[press(e)], k:e.buttons&32?"x":ann.tool, before:annOf(n), t:Date.now(), stop:()=>{ if(box.isConnected) end({pointerId:D.id},true); }}; // 32 = lato gomma delle altre penne
     if(D.k==="x") wipe(D,x,y); };
   layer.onpointermove=e=>{ const D=ann.drag; if(!D || D.id!==e.pointerId) return; const [x,y]=pos(e), far=Math.hypot(x-D.X,y-D.Y); if(Math.hypot(x-D.x,y-D.y)>6) D.moved=true;
     if(D.k==="x"){ if(far>=4){ const s=Math.ceil(far/10); for(let i=1;i<=s;i++) wipe(D,D.X+(x-D.X)*i/s,D.Y+(y-D.Y)*i/s); D.X=x; D.Y=y; } return; }
     D.X=x; D.Y=y;
     if(D.k==="h"||D.k==="u"){ const B=annNear(D.C,x,y,D.c.f), [a,b]=annSpanOf(n,D.c,B), R=annRects(box,D.c.f,a,b);
       return annPaint(box, R.map(q=>D.k==="h"?`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="${ann.col}" fill-opacity=".45" stroke="none"/>`:`<path d="M${q.x} ${q.y+q.h}h${q.w}" stroke="${ann.col}" stroke-width="${ANN_WU[ann.w]*annEm(box,D.c.f)}"/>`).join("")); }
-    if(D.k==="p"){ let all=e.getCoalescedEvents?e.getCoalescedEvents():[]; const z=all[all.length-1]; if(!z || Math.hypot(z.clientX-e.clientX,z.clientY-e.clientY)>3) all=[e]; for(const v of all){ const [a,b]=pos(v), l=D.pts.length; if(Math.hypot(a-D.pts[l-2],b-D.pts[l-1])>=1.2) D.pts.push(r(a),r(b)); }
-      return annDraft(box,`<g stroke="${ann.col}" stroke-width="${ANN_W[ann.w]}">${annCurve(D.pts)}</g>`); }
-    if(D.moved) annDraft(box,`<g stroke="${ann.col}" stroke-width="${ANN_W[ann.w]}">${D.k==="a"?annShape("a",D.x,D.y,x-D.x,y-D.y):annShape(D.k,Math.min(x,D.x),Math.min(y,D.y),Math.abs(x-D.x),Math.abs(y-D.y))}</g>`); };
-  const end=(e,cancel)=>{ const D=ann.drag; if(!D || D.id!==e.pointerId) return; ann.drag=null; const M=annOf(n), k=D.k, col=ann.col, W=ann.w===2?[]:[ann.w];
-    if(cancel && !(k==="p" && D.pts.length>8)) return annPaint(box); // un tratto a mano interrotto dal sistema si tiene
+    if(D.k==="p"){ let all=e.getCoalescedEvents?e.getCoalescedEvents():[]; const z=all[all.length-1]; if(!z || Math.hypot(z.clientX-e.clientX,z.clientY-e.clientY)>3) all=[e]; for(const v of all){ const [a,b]=pos(v), l=D.pts.length; if(Math.hypot(a-D.pts[l-2],b-D.pts[l-1])>=1.2) { D.pts.push(r(a),r(b)); D.pr.push(D.pr[D.pr.length-1]*.6+press(v)*.4); } }
+      return annDraft(box,`<g ${look("p")}>${annPen(D.pts,ann.st.p,ann.w,ann.st.p==="b"?digits(D.pr).join(""):"")}</g>`); }
+    if(D.moved) annDraft(box,`<g ${look(D.k)}>${ANN_LINE.has(D.k)?annShape(D.k,D.x,D.y,x-D.x,y-D.y):annShape(D.k,Math.min(x,D.x),Math.min(y,D.y),Math.abs(x-D.x),Math.abs(y-D.y))}</g>`); };
+  const end=(e,cancel)=>{ const D=ann.drag; if(!D || D.id!==e.pointerId) return; ann.drag=null; const M=annOf(n), k=D.k, col=ann.col, W=tail(k);
+    if(cancel && !(k==="p" && D.pts.length>8) && !(D.type==="pen" && D.moved && k!=="x")) return annPaint(box); // un tratto interrotto dal sistema si tiene
     if(D.moved || D.wiped || D.type!=="pen" || Date.now()-D.t>180) ann.tap=null; else if(double(D.x,D.y,D.before)) return;
     if(D.type==="pen") redraw();
     if(k==="x") return redraw();
     if(k==="h"||k==="u"){ const [a,b]=annSpanOf(n,D.c,annNear(D.C,D.X,D.Y,D.c.f)); return save(annPaintOver(M,k,D.c.f,a,b,col,k==="u"?W:[])); }
     let x=Math.min(D.x,D.X), y=Math.min(D.y,D.Y), w=Math.abs(D.X-D.x), h=Math.abs(D.Y-D.y);
-    if(k==="p"){ if(D.pts.length<4) D.pts.push(D.pts[0]+.6,D.pts[1]); const P=annThin(D.pts,.5); // un tocco è un puntino (la «i», il punto)
+    if(k==="p"){ if(D.pts.length<4){ D.pts.push(D.pts[0]+.6,D.pts[1]); D.pr.push(D.pr[0]); } const K=annKeep(D.pts,.5), dg=ann.st.p==="b"&&digits(D.pr);
+      if(dg){ let l=dg[0]; dg.forEach((v,i)=>{ if(K[i]) l=v; else if(Math.abs(v-l)>1){ K[i]=1; l=v; } }); W.push(dg.filter((_,i)=>K[i]).join("")); } const P=D.pts.filter((_,i)=>K[i>>1]); // un tocco è un puntino (la «i», il punto)
       const X=P.filter((_,i)=>i%2===0), Y=P.filter((_,i)=>i%2), c=annAt(box,D.C,(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2), s=100/annEm(box,c.f), q=v=>Math.round(v*s); return save([...M,["p",c.f,c.i,q(P[0]-c.x),q(P[1]-c.y),P.map((v,i)=>q(v-P[i%2])),col,...W]]); }
-    if(!D.moved){ if(k==="a") return annPaint(box); // un tocco: la forma si adatta da sola alla parola
-      const [a,b]=annWord(n,D.c.f,D.c.i), R=annRects(box,D.c.f,a,b); if(!R.length) return; const q=R[0], px=k==="t"?q.w*.35+10:k==="s"?q.w*.3+14:k==="o"?7:4, py=k==="t"?q.h*.6:k==="s"?q.w*.3+8:k==="o"?3:1;
-      x=q.x-px; y=q.y-(k==="t"?py*1.3:py); w=q.w+px*2; h=q.h+py*(k==="t"?1.5:2); }
-    if(k!=="a"){ if(w<8){ x-=(8-w)/2; w=8; } if(h<8){ y-=(8-h)/2; h=8; } } // una forma senza altezza non si vedrebbe
+    if(!D.moved){ if(ANN_LINE.has(k)) return annPaint(box); // un tocco: la forma si adatta da sola alla parola
+      const [a,b]=annWord(n,D.c.f,D.c.i), R=annRects(box,D.c.f,a,b); if(!R.length) return; const q=R[0], [px,py]=({t:[q.w*.35+10,q.h*.6],s:[q.w*.3+14,q.w*.3+8],o:[7,3],r:[4,1],n:[7,2],d:[q.w*.35+12,q.h*.55],g:[q.w*.15+12,q.h*.45],e:[q.w*.2+10,q.h*.25],v:[q.w*.3+14,q.h*.65],c:[q.w*.2+14,q.h*.6],m:[9,q.h*.3],j:[q.w*.2+12,3],z:[q.w*.2+12,4],f:[q.w*.2+12,q.h*.35]})[k]||[2,0];
+      x=q.x-px; y=q.y-(k==="t"?py*1.3:py); w=q.w+px*2; h=q.h+py*(k==="t"?1.5:k==="m"?2.6:2); if(k==="q"||k==="w"){ x=k==="q"?q.x-12:q.x+q.w+3; w=9; } } // la graffa sta accanto alla parola
+    if(!ANN_LINE.has(k)){ if(w<8){ x-=(8-w)/2; w=8; } if(h<8){ y-=(8-h)/2; h=8; } } // una forma senza altezza non si vedrebbe
     const c=annAt(box,D.C,x+w/2,y+h/2), s=100/annEm(box,c.f), q=v=>Math.round(v*s);
-    save([...M, k==="a" ? [k,c.f,c.i,q(D.x-c.x),q(D.y-c.y),q(D.X-D.x),q(D.Y-D.y),col,...W] : [k,c.f,c.i,q(x-c.x),q(y-c.y),q(w),q(h),col,...W]]); };
+    save([...M, ANN_LINE.has(k) ? [k,c.f,c.i,q(D.x-c.x),q(D.y-c.y),q(D.X-D.x),q(D.Y-D.y),col,...W] : [k,c.f,c.i,q(x-c.x),q(y-c.y),q(w),q(h),col,...W]]); };
+  // anche la fine del tocco: se no due tratti corti di seguito sembrano un doppio tocco e Safari si tiene il secondo
+  layer.addEventListener("touchend",e=>{ if(e.cancelable && [...e.changedTouches].some(x=>x.touchType==="stylus")) e.preventDefault(); },{passive:false});
   layer.addEventListener("touchmove",e=>{ if(ann.drag || [...e.touches].some(x=>x.touchType==="stylus")) e.preventDefault(); },{passive:false}); // senza, Scribble di iPadOS può mangiarsi i tratti
   layer.addEventListener("lostpointercapture",e=>end(e,true)); // dopo un pointerup normale non trova più nulla da chiudere
   let done=0; layer.onclick=e=>{ if(Date.now()-done>500 && (!ann.tool || (ann.pen && last==="touch"))) annPick(box,e); };
@@ -1862,6 +1934,18 @@ function annBind(box,layer){
     if(D && D.id===e.pointerId && !D.moved && D.k!=="x" && box.dataset.wait){ ann.drag=null; if(annPick(box,e)){ done=Date.now(); return; } ann.drag=D; }
     end(e,false); }; layer.onpointercancel=e=>end(e,true);
 }
+// ================= mano appoggiata =================
+// Il dito scorre con lo scorrimento normale di Safari. Mentre la penna scrive, però, ogni altro tocco è la mano: in qualunque punto della
+// pagina si appoggi non deve far scorrere, interrompere il tratto o premere una risposta.
+// Limite di Safari (WebKit 269535, corretto ma non ancora uscito a dicembre 2026): se la mano tocca PRIMA della punta, la penna non arriva proprio alla pagina.
+const HAND_MS=350; // per quanto, alzata la penna, un tocco è ancora la mano. Vale solo per i «clic»: lo scorrimento non si blocca mai
+const hand={pen:null, at:0, touch:false};
+function handSync(){ document.documentElement.classList.toggle("mano", ann.pen && !!document.querySelector("#view .ann-layer")); }
+document.addEventListener("pointerdown",e=>{ hand.touch=e.pointerType==="touch"; if(e.pointerType==="pen"){ hand.pen=e.pointerId; hand.at=Date.now(); } },true);
+for(const k of ["pointerup","pointercancel"]) document.addEventListener(k,e=>{ if(e.pointerType==="pen"){ hand.pen=null; hand.at=Date.now(); } },true);
+const handWriting=()=>!!(ann.drag && ann.drag.type==="pen");
+for(const k of ["touchstart","touchmove","touchend"]) document.addEventListener(k,e=>{ if(handWriting() && e.cancelable) e.preventDefault(); },{passive:false,capture:true});
+document.addEventListener("click",e=>{ if(hand.touch && e.isTrusted && document.documentElement.classList.contains("mano") && (hand.pen!==null || Date.now()-hand.at<HAND_MS)){ e.preventDefault(); e.stopImmediatePropagation(); } },true);
 // segni arrivati da un altro dispositivo mentre la domanda è aperta
 function annStale(){ if(ann.drag) return; document.querySelectorAll("#view [data-ann]").forEach(box=>{ if(!box._m || box._m===annOf(+box.dataset.ann)) return; annRefresh(box); const bar=box.parentNode.querySelector(":scope>.ann-bar"); if(bar && bar._draw) bar._draw(); }); }
 // mentre si disegna cambia solo il tratto in corso, non tutti gli altri segni
@@ -1870,7 +1954,7 @@ function annDraft(box,h){ let g=box.querySelector(".ann-svg .ann-draft"); if(!g)
 const annRO = ("ResizeObserver" in window) ? new ResizeObserver(es=>es.forEach(e=>{ if(e.target.isConnected && !ann.drag){ annPaint(e.target); annTouch(e.target); } })) : null;
 function annMount(){
   if(annRO) annRO.disconnect();
-  document.querySelectorAll("#view [data-ann]").forEach(box=>{ const bar=box.parentNode.querySelector(":scope>.ann-bar"); if(bar) annBar(bar,box); annPaint(box); annTouch(box); if(annRO) annRO.observe(box); });
+  document.querySelectorAll("#view [data-ann]").forEach(box=>{ const bar=box.parentNode.querySelector(":scope>.ann-bar"); if(bar) annBar(bar,box); annPaint(box); annTouch(box); if(annRO) annRO.observe(box); }); handSync();
 }
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(!ann.drag) annMount(); });
 
